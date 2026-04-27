@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { Document, UserFilled, Goods, Picture, TrendingUp, Clock, Message } from '@element-plus/icons-vue'
+import { Document, UserFilled, Goods, Picture, CircleCheck, Setting } from '@element-plus/icons-vue'
 
 const stats = ref([
   {
@@ -52,7 +52,7 @@ const recentActivities = ref([
     title: '新问诊订单',
     description: '用户李四发起在线问诊',
     time: '30分钟前',
-    icon: Clock
+    icon: Document
   },
   {
     id: 3,
@@ -68,7 +68,7 @@ const recentActivities = ref([
     title: '系统更新',
     description: '系统版本已更新至 v2.1.0',
     time: '3小时前',
-    icon: TrendingUp
+    icon: Setting
   }
 ])
 </script>
@@ -151,7 +151,7 @@ const recentActivities = ref([
             上传轮播图
           </el-button>
           <el-button type="info" class="action-btn">
-            <el-icon><Message /></el-icon>
+            <el-icon><CircleCheck /></el-icon>
             查看消息
           </el-button>
         </div>
