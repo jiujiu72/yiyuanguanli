@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../views/Login.vue'
+import { checkRoutePermission } from '../utils/permission'
 
 const routes = [
   {
@@ -10,13 +11,94 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: Login,
-    meta: { title: '登录' }
+    meta: { title: '用户登录' }
+  },
+  {
+    path: '/admin/login',
+    name: 'AdminLogin',
+    component: () => import('../views/admin/AdminLogin.vue'),
+    meta: { title: '管理员登录' }
   },
   {
     path: '/dashboard',
     name: 'Dashboard',
     component: () => import('../views/Dashboard.vue'),
-    meta: { title: '首页' }
+    meta: { 
+      title: '首页',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/admin',
+    component: () => import('../views/admin/AdminLayout.vue'),
+    redirect: '/admin/dashboard',
+    meta: { 
+      requiresAuth: true,
+      role: 'admin'
+    },
+    children: [
+      {
+        path: 'dashboard',
+        name: 'AdminDashboard',
+        component: () => import('../views/admin/pages/AdminDashboard.vue'),
+        meta: { 
+          title: '管理首页',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'user-management',
+        name: 'UserManagement',
+        component: () => import('../views/admin/pages/UserManagement.vue'),
+        meta: { 
+          title: '用户信息管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'consultation-management',
+        name: 'ConsultationManagement',
+        component: () => import('../views/admin/pages/ConsultationManagement.vue'),
+        meta: { 
+          title: '问诊信息管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'product-management',
+        name: 'ProductManagement',
+        component: () => import('../views/admin/pages/ProductManagement.vue'),
+        meta: { 
+          title: '售卖产品管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'banner-management',
+        name: 'BannerManagement',
+        component: () => import('../views/admin/pages/BannerManagement.vue'),
+        meta: { 
+          title: '首页轮播图管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      }
+    ]
+  },
+  {
+    path: '/403',
+    name: 'Forbidden',
+    component: () => import('../views/NotFound.vue'),
+    meta: { title: '无访问权限' }
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/403'
   }
 ]
 
@@ -25,9 +107,16 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   document.title = to.meta.title || '智慧医院管理系统'
-  next()
+  
+  const result = checkRoutePermission(to)
+  
+  if (result.allowed) {
+    return true
+  } else {
+    return result.redirect
+  }
 })
 
 export default router

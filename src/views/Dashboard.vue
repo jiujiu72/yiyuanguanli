@@ -1,9 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Document, User, CircleCheck, Lock } from '@element-plus/icons-vue'
+import { getUserInfo, logout } from '../utils/auth'
 
 const router = useRouter()
+
+const currentUser = computed(() => {
+  return getUserInfo() || { username: '用户' }
+})
 
 const stats = ref([
   {
@@ -37,6 +42,7 @@ const stats = ref([
 ])
 
 const handleLogout = () => {
+  logout()
   router.push('/login')
 }
 </script>
@@ -51,7 +57,7 @@ const handleLogout = () => {
         <span class="system-title">智慧医院管理系统</span>
       </div>
       <div class="header-right">
-        <span class="user-name">管理员</span>
+        <span class="user-name">{{ currentUser.username }}</span>
         <el-button type="primary" link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
