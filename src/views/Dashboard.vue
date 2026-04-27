@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Document, User, CircleCheck, Lock, Calendar, Clock } from '@element-plus/icons-vue'
+import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
 
 const router = useRouter()
@@ -53,6 +53,14 @@ const handleGoAppointment = () => {
 const handleGoMyAppointments = () => {
   router.push('/my-appointments')
 }
+
+const handleGoAiConsultation = () => {
+  router.push('/ai-consultation')
+}
+
+const handleGoAiHistory = () => {
+  router.push('/ai-history')
+}
 </script>
 
 <template>
@@ -69,9 +77,17 @@ const handleGoMyAppointments = () => {
           <el-icon><Calendar /></el-icon>
           在线挂号
         </el-button>
+        <el-button type="success" @click="handleGoAiConsultation" class="ai-btn">
+          <el-icon><ChatDotRound /></el-icon>
+          AI问诊
+        </el-button>
         <el-button type="primary" link @click="handleGoMyAppointments">
           <el-icon><Clock /></el-icon>
           我的挂号
+        </el-button>
+        <el-button type="primary" link @click="handleGoAiHistory">
+          <el-icon><ChatDotRound /></el-icon>
+          问诊记录
         </el-button>
         <span class="user-name">{{ currentUser.username }}</span>
         <el-button type="primary" link @click="handleLogout">退出登录</el-button>
@@ -109,6 +125,28 @@ const handleGoMyAppointments = () => {
               <div class="stat-label">在线服务</div>
             </div>
           </div>
+        </div>
+      </el-card>
+      
+      <el-card class="ai-banner-card">
+        <div class="ai-banner-content">
+          <div class="ai-icon-wrapper">
+            <el-icon :size="48" color="#ffffff"><ChatDotRound /></el-icon>
+          </div>
+          <div class="ai-info">
+            <h3 class="ai-title">AI智能问诊助手</h3>
+            <p class="ai-desc">描述您的症状，AI为您推荐合适的科室和医生，24小时在线服务</p>
+            <div class="ai-features">
+              <span class="feature-tag">症状咨询</span>
+              <span class="feature-tag">科室推荐</span>
+              <span class="feature-tag">用药建议</span>
+              <span class="feature-tag">健康科普</span>
+            </div>
+          </div>
+          <el-button type="primary" size="large" class="ai-start-btn" @click="handleGoAiConsultation">
+            <el-icon><ChatDotRound /></el-icon>
+            开始问诊
+          </el-button>
         </div>
       </el-card>
       
@@ -181,6 +219,11 @@ const handleGoMyAppointments = () => {
 
 .appointment-btn {
   background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  border: none;
+}
+
+.ai-btn {
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
   border: none;
 }
 
@@ -287,6 +330,84 @@ const handleGoMyAppointments = () => {
 .stat-label {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
+}
+
+.ai-banner-card {
+  margin-bottom: 30px;
+  border: none;
+  background: linear-gradient(135deg, #67c23a 0%, #409eff 100%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ai-banner-card :deep(.el-card__body) {
+  padding: 0;
+}
+
+.ai-banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 40px;
+  color: #ffffff;
+  gap: 24px;
+}
+
+.ai-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ai-info {
+  flex: 1;
+}
+
+.ai-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+}
+
+.ai-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 12px 0;
+}
+
+.ai-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feature-tag {
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+.ai-start-btn {
+  background: #ffffff;
+  color: #67c23a;
+  border: none;
+  font-weight: 600;
+  padding: 12px 28px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.ai-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
 .welcome-card {
@@ -433,6 +554,41 @@ const handleGoMyAppointments = () => {
   
   .stat-num {
     font-size: 28px;
+  }
+  
+  .ai-banner-card {
+    border-radius: 12px;
+  }
+  
+  .ai-banner-content {
+    flex-direction: column;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  
+  .ai-icon-wrapper {
+    width: 64px;
+    height: 64px;
+  }
+  
+  .ai-icon-wrapper .el-icon {
+    font-size: 36px;
+  }
+  
+  .ai-title {
+    font-size: 18px;
+  }
+  
+  .ai-desc {
+    font-size: 13px;
+  }
+  
+  .ai-features {
+    justify-content: center;
+  }
+  
+  .ai-start-btn {
+    width: 100%;
   }
   
   .stats-grid {

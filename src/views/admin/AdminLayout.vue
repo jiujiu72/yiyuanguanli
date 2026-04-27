@@ -11,7 +11,8 @@ import {
   Fold, 
   Expand,
   User,
-  Calendar
+  Calendar,
+  ChatDotRound
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 
@@ -50,6 +51,16 @@ const menuItems = [
     index: '/admin/consultation-management',
     title: '问诊信息管理',
     icon: Document
+  },
+  {
+    index: '/admin/ai-records',
+    title: 'AI问诊记录',
+    icon: ChatDotRound
+  },
+  {
+    index: '/admin/ai-config',
+    title: 'AI问诊配置',
+    icon: Setting
   },
   {
     index: '/admin/product-management',

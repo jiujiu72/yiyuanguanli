@@ -56,6 +56,26 @@ const routes = [
     }
   },
   {
+    path: '/ai-consultation',
+    name: 'AiConsultation',
+    component: () => import('../views/AiConsultation.vue'),
+    meta: { 
+      title: 'AI智能问诊',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/ai-history',
+    name: 'AiHistory',
+    component: () => import('../views/AiHistory.vue'),
+    meta: { 
+      title: '历史问诊记录',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
     path: '/admin',
     component: () => import('../views/admin/AdminLayout.vue'),
     redirect: '/admin/dashboard',
@@ -130,6 +150,26 @@ const routes = [
         component: () => import('../views/admin/pages/AppointmentManagement.vue'),
         meta: { 
           title: '挂号信息管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'ai-records',
+        name: 'AiRecords',
+        component: () => import('../views/admin/pages/AiRecords.vue'),
+        meta: { 
+          title: 'AI问诊记录',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'ai-config',
+        name: 'AiConfig',
+        component: () => import('../views/admin/pages/AiConfig.vue'),
+        meta: { 
+          title: 'AI问诊配置',
           requiresAuth: true,
           role: 'admin'
         }
