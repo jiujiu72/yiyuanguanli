@@ -139,28 +139,48 @@ const routes = [
   {
     path: '/doctor',
     component: () => import('../views/doctor/DoctorLayout.vue'),
-    redirect: '/doctor/dashboard',
+    redirect: '/doctor/appointments',
     meta: { 
       requiresAuth: true,
       role: 'doctor'
     },
     children: [
       {
-        path: 'dashboard',
-        name: 'DoctorDashboard',
-        component: () => import('../views/doctor/pages/DoctorDashboard.vue'),
+        path: 'appointments',
+        name: 'DoctorAppointments',
+        component: () => import('../views/doctor/pages/DoctorAppointment.vue'),
         meta: { 
-          title: '医生工作台',
+          title: '挂号管理',
           requiresAuth: true,
           role: 'doctor'
         }
       },
       {
-        path: 'appointments',
-        name: 'DoctorAppointments',
-        component: () => import('../views/doctor/pages/DoctorAppointment.vue'),
+        path: 'queue',
+        name: 'DoctorQueue',
+        component: () => import('../views/doctor/pages/DoctorQueue.vue'),
         meta: { 
-          title: '预约管理',
+          title: '排号管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'patients',
+        name: 'DoctorPatients',
+        component: () => import('../views/doctor/pages/DoctorPatients.vue'),
+        meta: { 
+          title: '患者管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'dashboard',
+        name: 'DoctorDashboard',
+        component: () => import('../views/doctor/pages/DoctorDashboard.vue'),
+        meta: { 
+          title: '工作统计',
           requiresAuth: true,
           role: 'doctor'
         }
