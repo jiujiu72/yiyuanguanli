@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Document, User, CircleCheck, Lock } from '@element-plus/icons-vue'
+import { Document, User, CircleCheck, Lock, Calendar, Clock } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
 
 const router = useRouter()
@@ -45,6 +45,14 @@ const handleLogout = () => {
   logout()
   router.push('/login')
 }
+
+const handleGoAppointment = () => {
+  router.push('/appointment')
+}
+
+const handleGoMyAppointments = () => {
+  router.push('/my-appointments')
+}
 </script>
 
 <template>
@@ -57,12 +65,53 @@ const handleLogout = () => {
         <span class="system-title">智慧医院管理系统</span>
       </div>
       <div class="header-right">
+        <el-button type="primary" @click="handleGoAppointment" class="appointment-btn">
+          <el-icon><Calendar /></el-icon>
+          在线挂号
+        </el-button>
+        <el-button type="primary" link @click="handleGoMyAppointments">
+          <el-icon><Clock /></el-icon>
+          我的挂号
+        </el-button>
         <span class="user-name">{{ currentUser.username }}</span>
         <el-button type="primary" link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
     
     <div class="main-content">
+      <el-card class="appointment-banner-card">
+        <div class="banner-content">
+          <div class="banner-info">
+            <h2 class="banner-title">在线挂号，便捷就医</h2>
+            <p class="banner-desc">选择科室和医生，轻松完成预约挂号，减少排队等待时间</p>
+            <div class="banner-buttons">
+              <el-button type="primary" size="large" @click="handleGoAppointment" class="primary-action-btn">
+                <el-icon><Calendar /></el-icon>
+                立即挂号
+              </el-button>
+              <el-button size="large" @click="handleGoMyAppointments">
+                <el-icon><Clock /></el-icon>
+                查看我的挂号记录
+              </el-button>
+            </div>
+          </div>
+          <div class="banner-stats">
+            <div class="stat-item">
+              <div class="stat-num">10+</div>
+              <div class="stat-label">临床科室</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">50+</div>
+              <div class="stat-label">专业医生</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">24h</div>
+              <div class="stat-label">在线服务</div>
+            </div>
+          </div>
+        </div>
+      </el-card>
+      
       <el-card class="welcome-card">
         <template #header>
           <span>欢迎回来</span>
@@ -127,7 +176,12 @@ const handleLogout = () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
+}
+
+.appointment-btn {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  border: none;
 }
 
 .user-name {
@@ -139,6 +193,100 @@ const handleLogout = () => {
   flex: 1;
   padding: 30px 40px;
   overflow-y: auto;
+}
+
+.appointment-banner-card {
+  margin-bottom: 30px;
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.appointment-banner-card :deep(.el-card__body) {
+  padding: 0;
+}
+
+.banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px;
+  color: #ffffff;
+}
+
+.banner-info {
+  flex: 1;
+  max-width: 600px;
+}
+
+.banner-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 16px 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.banner-desc {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 28px 0;
+  line-height: 1.6;
+}
+
+.banner-buttons {
+  display: flex;
+  gap: 16px;
+}
+
+.primary-action-btn {
+  background: #ffffff;
+  color: #667eea;
+  border: none;
+  font-weight: 600;
+  padding: 12px 32px;
+  transition: all 0.3s ease;
+}
+
+.primary-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.banner-buttons .el-button:last-child {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+}
+
+.banner-buttons .el-button:last-child:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.banner-stats {
+  display: flex;
+  gap: 32px;
+  padding-left: 40px;
+  border-left: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 36px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .welcome-card {
@@ -211,7 +359,28 @@ const handleLogout = () => {
 
 @media (max-width: 768px) {
   .header {
-    padding: 0 20px;
+    padding: 0 16px;
+    height: auto;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  
+  .header-left {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .header-right {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .header-right .el-button {
+    flex: 1;
+    min-width: auto;
   }
   
   .system-title {
@@ -219,7 +388,51 @@ const handleLogout = () => {
   }
   
   .main-content {
-    padding: 20px;
+    padding: 16px;
+  }
+  
+  .appointment-banner-card {
+    border-radius: 12px;
+  }
+  
+  .banner-content {
+    flex-direction: column;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  
+  .banner-info {
+    max-width: 100%;
+  }
+  
+  .banner-title {
+    font-size: 22px;
+  }
+  
+  .banner-desc {
+    font-size: 14px;
+  }
+  
+  .banner-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .banner-buttons .el-button {
+    width: 100%;
+  }
+  
+  .banner-stats {
+    margin-top: 24px;
+    padding: 24px 0 0 0;
+    border-left: none;
+    border-top: 2px solid rgba(255, 255, 255, 0.3);
+    width: 100%;
+    justify-content: space-around;
+  }
+  
+  .stat-num {
+    font-size: 28px;
   }
   
   .stats-grid {

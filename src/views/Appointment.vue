@@ -22,8 +22,8 @@ import {
   generateOrderNo,
   generateAppointmentId,
   appointments
-} from '../../utils/appointmentData'
-import { getUserInfo } from '../../utils/auth'
+} from '../utils/appointmentData'
+import { getUserInfo } from '../utils/auth'
 
 const router = useRouter()
 
