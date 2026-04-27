@@ -2,7 +2,8 @@
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock, Phone, Document, CircleCheck } from '@element-plus/icons-vue'
+import { User, Lock, Phone, Document, CircleCheck, Setting } from '@element-plus/icons-vue'
+import { login, ROLES } from '../utils/auth'
 
 const router = useRouter()
 
@@ -101,29 +102,20 @@ const handleLogin = async () => {
       loginLoading.value = true
       console.log('登录表单数据:', { ...loginForm })
       
-      // ========== 后端API接口请求区域 - 开始 ==========
-      // 这里可以对接后端登录接口
-      // 示例代码结构（实际调用示例：
-      // try {
-      //   const response = await api.login({
-      //     username: loginForm.username,
-      //     password: loginForm.password
-      //   })
-      //   if (response.code === 200) {
-      //     // 登录成功处理
-      //   }
-      // } catch (error) {
-      //   // 错误处理
-      // }
-      // ========== 后端API接口请求区域 - 结束 ==========
-      
       setTimeout(() => {
         loginLoading.value = false
+        
+        const token = 'user_token_' + Date.now()
+        const userInfo = {
+          id: Date.now(),
+          username: loginForm.username,
+          role: ROLES.USER,
+          avatar: '',
+          phone: loginForm.username.includes('@') ? '' : loginForm.username
+        }
+        
+        login(token, userInfo, ROLES.USER)
         ElMessage.success('登录成功')
-        // ========== 登录成功路由跳转占位 - 开始 ==========
-        // 这里可以跳转到首页或其他页面
-        // 示例：router.push('/dashboard') 或 router.push({ name: 'Dashboard' })
-        // ========== 登录成功路由跳转占位 - 结束 ==========
         router.push('/dashboard')
       }, 1500)
     }
@@ -375,6 +367,12 @@ const handleTabChange = (tab) => {
               </el-form>
             </el-tab-pane>
           </el-tabs>
+          
+          <div class="admin-entry">
+            <el-button link icon="Setting" @click="router.push('/admin/login')">
+              管理员登录入口
+            </el-button>
+          </div>
         </div>
       </div>
     </div>
@@ -572,6 +570,20 @@ const handleTabChange = (tab) => {
 
 .submit-btn:active {
   background: linear-gradient(135deg, #3a8ee6 0%, #5daf34 100%);
+}
+
+.admin-entry {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.admin-entry :deep(.el-button) {
+  color: #909399;
+  font-size: 14px;
+}
+
+.admin-entry :deep(.el-button:hover) {
+  color: #e94560;
 }
 
 :deep(.el-button--primary.is-disabled) {
