@@ -169,6 +169,16 @@ const handleTabChange = (tab) => {
     registerFormRef.value.resetFields()
   }
 }
+
+const goToAdminLogin = () => {
+  console.log('跳转到管理员登录页面')
+  router.push('/admin/login')
+}
+
+const goToDoctorLogin = () => {
+  console.log('跳转到医生登录页面')
+  router.push('/doctor/login')
+}
 </script>
 
 <template>
@@ -369,10 +379,10 @@ const handleTabChange = (tab) => {
           </el-tabs>
           
           <div class="entry-section">
-            <el-button link icon="Setting" @click="router.push('/admin/login')">
+            <el-button link icon="Setting" @click="goToAdminLogin">
               管理员登录入口
             </el-button>
-            <el-button link icon="Setting" @click="router.push('/doctor/login')">
+            <el-button link icon="Setting" @click="goToDoctorLogin">
               医生登录入口
             </el-button>
           </div>
