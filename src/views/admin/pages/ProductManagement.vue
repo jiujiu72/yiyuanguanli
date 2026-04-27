@@ -1,11 +1,32 @@
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Plus, Edit, Delete, Picture } from '@element-plus/icons-vue'
+import ImagePreview from '../../components/ImagePreview.vue'
 
 const loading = ref(false)
 const dialogVisible = ref(false)
 const isEdit = ref(false)
+
+const previewVisible = ref(false)
+const previewImageUrl = ref('')
+const previewInitialIndex = ref(0)
+
+const previewImageList = computed(() => {
+  return tableData.value.map(item => item.image)
+})
+
+const handleImagePreview = (index) => {
+  previewInitialIndex.value = index
+  previewImageUrl.value = tableData.value[index]?.image || ''
+  previewVisible.value = true
+}
+
+const handleClosePreview = () => {
+  previewVisible.value = false
+  previewImageUrl.value = ''
+  previewInitialIndex.value = 0
+}
 
 const searchForm = reactive({
   keyword: '',
@@ -285,18 +306,22 @@ const handleSave = async () => {
         <el-table-column prop="id" label="ID" width="80" align="center" />
         <el-table-column label="产品图片" width="80" align="center">
           <template #default="scope">
-            <el-image
-              :src="scope.row.image"
-              :preview-src-list="[scope.row.image]"
-              fit="cover"
-              class="product-image"
+            <div 
+              class="product-image-wrapper"
+              @click="handleImagePreview(scope.$index)"
             >
-              <template #placeholder>
+              <img
+                v-if="scope.row.image"
+                :src="scope.row.image"
+                alt="产品图片"
+                class="product-image"
+              />
+              <div v-else class="placeholder-image">
                 <el-icon :size="40" color="#c0c4cc">
                   <Picture />
                 </el-icon>
-              </template>
-            </el-image>
+              </div>
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="name" label="产品名称" min-width="150" />
@@ -423,6 +448,14 @@ const handleSave = async () => {
         </span>
       </template>
     </el-dialog>
+    
+    <ImagePreview
+      v-model:visible="previewVisible"
+      :image-url="previewImageUrl"
+      :preview-list="previewImageList"
+      :initial-index="previewInitialIndex"
+      @close="handleClosePreview"
+    />
   </div>
 </template>
 
@@ -473,11 +506,31 @@ const handleSave = async () => {
   color: #303133;
 }
 
+.product-image-wrapper {
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .product-image {
   width: 50px;
   height: 50px;
   border-radius: 8px;
-  cursor: pointer;
+  object-fit: cover;
+  display: block;
+}
+
+.placeholder-image {
+  width: 50px;
+  height: 50px;
+  background: #f4f4f5;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .price-text {

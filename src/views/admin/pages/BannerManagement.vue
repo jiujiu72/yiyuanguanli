@@ -1,11 +1,32 @@
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete, Upload, Picture, Fold, Expand } from '@element-plus/icons-vue'
+import ImagePreview from '../../components/ImagePreview.vue'
 
 const loading = ref(false)
 const dialogVisible = ref(false)
 const isEdit = ref(false)
+
+const previewVisible = ref(false)
+const previewImageUrl = ref('')
+const previewInitialIndex = ref(0)
+
+const previewImageList = computed(() => {
+  return tableData.value.map(item => item.image)
+})
+
+const handleImagePreview = (index) => {
+  previewInitialIndex.value = index
+  previewImageUrl.value = tableData.value[index]?.image || ''
+  previewVisible.value = true
+}
+
+const handleClosePreview = () => {
+  previewVisible.value = false
+  previewImageUrl.value = ''
+  previewInitialIndex.value = 0
+}
 
 const tableData = ref([
   {
@@ -247,21 +268,22 @@ const handleSave = async () => {
         <el-table-column prop="sort" label="排序" width="80" align="center" />
         <el-table-column label="轮播图" width="200" align="center">
           <template #default="scope">
-            <el-image
-              :src="scope.row.image"
-              :preview-src-list="[scope.row.image]"
-              fit="cover"
-              class="banner-image"
-              :lazy="true"
+            <div 
+              class="banner-image-wrapper"
+              @click="handleImagePreview(scope.$index)"
             >
-              <template #placeholder>
-                <div class="placeholder-image">
-                  <el-icon :size="30" color="#c0c4cc">
-                    <Picture />
-                  </el-icon>
-                </div>
-              </template>
-            </el-image>
+              <img
+                v-if="scope.row.image"
+                :src="scope.row.image"
+                alt="轮播图"
+                class="banner-image"
+              />
+              <div v-else class="placeholder-image">
+                <el-icon :size="30" color="#c0c4cc">
+                  <Picture />
+                </el-icon>
+              </div>
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="title" label="标题" min-width="150">
@@ -431,6 +453,14 @@ const handleSave = async () => {
         </span>
       </template>
     </el-dialog>
+    
+    <ImagePreview
+      v-model:visible="previewVisible"
+      :image-url="previewImageUrl"
+      :preview-list="previewImageList"
+      :initial-index="previewInitialIndex"
+      @close="handleClosePreview"
+    />
   </div>
 </template>
 
@@ -475,11 +505,21 @@ const handleSave = async () => {
   color: #303133;
 }
 
+.banner-image-wrapper {
+  width: 180px;
+  height: 60px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .banner-image {
   width: 180px;
   height: 60px;
   border-radius: 6px;
-  cursor: pointer;
+  object-fit: cover;
+  display: block;
 }
 
 .placeholder-image {
