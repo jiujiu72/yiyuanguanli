@@ -20,7 +20,7 @@ import {
   getAppointmentStatusText,
   getAppointmentStatusType,
   getDepartmentName
-} from '../../utils/appointmentData'
+} from '../utils/appointmentData'
 
 const router = useRouter()
 
