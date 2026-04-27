@@ -1,3 +1,5 @@
+import { doctors } from './appointmentData.js'
+
 const AI_CONFIG_KEY = 'hospital_ai_config'
 const AI_CONVERSATIONS_KEY = 'hospital_ai_conversations'
 const AI_SENSITIVE_WORDS_KEY = 'hospital_ai_sensitive_words'
@@ -356,7 +358,6 @@ export function generateAiResponse(message, conversationId) {
     })
     
     if (departmentMatch.doctors && departmentMatch.doctors.length > 0) {
-      const { doctors } = require('./appointmentData')
       const matchedDoctors = doctors.filter(d => departmentMatch.doctors.includes(d.id))
       if (matchedDoctors.length > 0) {
         content += `\n👨‍⚕️ 推荐医生：\n`
