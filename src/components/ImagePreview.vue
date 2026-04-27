@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Close, ZoomIn, ZoomOut, RefreshLeft, RefreshRight } from '@element-plus/icons-vue'
 
 const props = defineProps({
@@ -82,6 +82,14 @@ const handleMaskClick = (e) => {
     handleClose()
   }
 }
+
+watch(() => props.visible, (newVal) => {
+  if (newVal) {
+    currentIndex.value = props.initialIndex
+    scale.value = 1
+    rotate.value = 0
+  }
+})
 </script>
 
 <template>

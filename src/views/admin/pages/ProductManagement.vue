@@ -11,14 +11,28 @@ const isEdit = ref(false)
 const previewVisible = ref(false)
 const previewImageUrl = ref('')
 const previewInitialIndex = ref(0)
+const previewCategory = ref('')
 
 const previewImageList = computed(() => {
-  return tableData.value.map(item => item.image)
+  if (!previewCategory.value) {
+    return tableData.value.map(item => item.image)
+  }
+  return tableData.value
+    .filter(item => item.category === previewCategory.value)
+    .map(item => item.image)
 })
 
 const handleImagePreview = (index) => {
-  previewInitialIndex.value = index
-  previewImageUrl.value = tableData.value[index]?.image || ''
+  const product = tableData.value[index]
+  if (!product) return
+  
+  previewCategory.value = product.category
+  
+  const sameCategoryProducts = tableData.value.filter(item => item.category === product.category)
+  const categoryIndex = sameCategoryProducts.findIndex(item => item.id === product.id)
+  
+  previewInitialIndex.value = categoryIndex
+  previewImageUrl.value = product.image || ''
   previewVisible.value = true
 }
 
@@ -26,6 +40,7 @@ const handleClosePreview = () => {
   previewVisible.value = false
   previewImageUrl.value = ''
   previewInitialIndex.value = 0
+  previewCategory.value = ''
 }
 
 const searchForm = reactive({
