@@ -3,7 +3,7 @@ import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { 
   ArrowLeft, 
-  Send, 
+  CircleCheck, 
   User, 
   ChatDotRound, 
   Document,
@@ -310,7 +310,7 @@ onMounted(() => {
           :disabled="!inputMessage.trim() || isTyping"
           @click="sendMessage"
         >
-          <el-icon><Send /></el-icon>
+          <el-icon><CircleCheck /></el-icon>
         </el-button>
       </div>
       
