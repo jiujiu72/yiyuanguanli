@@ -9,7 +9,9 @@ import {
   Picture, 
   CircleCheck, 
   Fold, 
-  Expand 
+  Expand,
+  User,
+  Calendar
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 
@@ -28,6 +30,16 @@ const menuItems = [
     index: '/admin/dashboard',
     title: '管理首页',
     icon: Setting
+  },
+  {
+    index: '/admin/doctor-management',
+    title: '医生信息管理',
+    icon: User
+  },
+  {
+    index: '/admin/appointment-management',
+    title: '挂号信息管理',
+    icon: Calendar
   },
   {
     index: '/admin/user-management',

@@ -30,6 +30,26 @@ const routes = [
     }
   },
   {
+    path: '/appointment',
+    name: 'Appointment',
+    component: () => import('../views/Appointment.vue'),
+    meta: { 
+      title: '在线挂号',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/my-appointments',
+    name: 'MyAppointments',
+    component: () => import('../views/MyAppointments.vue'),
+    meta: { 
+      title: '我的挂号记录',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
     path: '/admin',
     component: () => import('../views/admin/AdminLayout.vue'),
     redirect: '/admin/dashboard',
@@ -84,6 +104,26 @@ const routes = [
         component: () => import('../views/admin/pages/BannerManagement.vue'),
         meta: { 
           title: '首页轮播图管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'doctor-management',
+        name: 'DoctorManagement',
+        component: () => import('../views/admin/pages/DoctorManagement.vue'),
+        meta: { 
+          title: '医生信息管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'appointment-management',
+        name: 'AppointmentManagement',
+        component: () => import('../views/admin/pages/AppointmentManagement.vue'),
+        meta: { 
+          title: '挂号信息管理',
           requiresAuth: true,
           role: 'admin'
         }
