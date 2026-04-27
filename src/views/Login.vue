@@ -202,7 +202,7 @@ const handleTabChange = (tab) => {
             <div class="promo-item">
               <el-icon :size="24" color="#409EFF">
                 <User />
-              </i>
+              </el-icon>
               <span>患者信息管理</span>
             </div>
             <div class="promo-item">
