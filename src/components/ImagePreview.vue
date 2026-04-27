@@ -77,12 +77,6 @@ const handleNext = () => {
   rotate.value = 0
 }
 
-const handleMaskClick = (e) => {
-  if (e.target === e.currentTarget) {
-    handleClose()
-  }
-}
-
 watch(() => props.visible, (newVal) => {
   if (newVal) {
     currentIndex.value = props.initialIndex
@@ -98,9 +92,8 @@ watch(() => props.visible, (newVal) => {
       <div 
         v-if="isVisible" 
         class="custom-image-viewer__wrapper"
-        @click="handleMaskClick"
       >
-        <div class="custom-image-viewer__mask"></div>
+        <div class="custom-image-viewer__mask" @click="handleClose"></div>
         
         <div class="custom-image-viewer__actions">
           <span 
@@ -126,7 +119,7 @@ watch(() => props.visible, (newVal) => {
           </button>
         </div>
         
-        <div class="custom-image-viewer__container">
+        <div class="custom-image-viewer__container" @click="handleClose">
           <button 
             v-if="previewList.length > 1" 
             class="custom-image-viewer__prev"
@@ -146,6 +139,7 @@ watch(() => props.visible, (newVal) => {
               transform: `scale(${scale}) rotate(${rotate}deg)`,
               transition: 'transform 0.3s ease'
             }"
+            @click.stop
           >
             <img 
               :src="currentImage" 
@@ -161,7 +155,7 @@ watch(() => props.visible, (newVal) => {
           >
             <svg viewBox="0 0 1024 1024" width="36" height="36">
               <path 
-                d="M152 550h585.1L386.9 854c-5.6 4.9-2.2 14 5.2 14h88.5c3.9 0 7.6-1.4 10.5-3.9l378.9-320.1c8.3-7.2 8.3-20.8 0-28L870.6 155.9c-2.9-2.5-6.6-3.9-10.5-3.9h-88.5c-7.4 0-10.8 9.2-5.2 14l350.2 304H152c-4.4 0-8 3.6-8 8v28c0 4.4 3.6 8 8 8z" 
+                d="M152 550h585.1L386.9 854c-5.6 4.9-2.2 14 5.2 14h88.5c3.9 0 7.6 1.4 10.5-3.9l378.9-320.1c8.3-7.2 8.3-20.8 0-28L870.6 155.9c-2.9-2.5-6.6-3.9-10.5-3.9h-88.5c-7.4 0-10.8 9.2-5.2 14l350.2 304H152c4.4 0-8 3.6-8 8v28c0 4.4 3.6-8 8-8z" 
                 fill="#ffffff"
               />
             </svg>
