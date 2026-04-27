@@ -2,7 +2,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock, CircleCheck, Setting, Document, Stethoscope } from '@element-plus/icons-vue'
+import { User, Lock, CircleCheck, Setting, Document, Message } from '@element-plus/icons-vue'
 import { login, ROLES } from '../../utils/auth'
 import { doctors } from '../../utils/appointmentData'
 
@@ -99,7 +99,7 @@ const goToAdminLogin = () => {
         <div class="doctor-info">
           <div class="logo">
             <el-icon :size="80" color="#ffffff">
-              <Stethoscope />
+              <Message />
             </el-icon>
           </div>
           <h1 class="system-title">医生工作台</h1>
