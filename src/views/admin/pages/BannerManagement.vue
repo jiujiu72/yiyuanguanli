@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Edit, Delete, Upload, Picture, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
+import { Plus, Edit, Delete, Upload, Picture, Fold, Expand } from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const dialogVisible = ref(false)
@@ -296,7 +296,7 @@ const handleSave = async () => {
               @click="handleMoveUp(scope.row, scope.$index)"
               :disabled="scope.$index === 0"
             >
-              <el-icon><ArrowUp /></el-icon>
+              <el-icon><Fold /></el-icon>
               上移
             </el-button>
             <el-button 
@@ -306,7 +306,7 @@ const handleSave = async () => {
               @click="handleMoveDown(scope.row, scope.$index)"
               :disabled="scope.$index === tableData.length - 1"
             >
-              <el-icon><ArrowDown /></el-icon>
+              <el-icon><Expand /></el-icon>
               下移
             </el-button>
             <el-button type="primary" link size="small" @click="handleEdit(scope.row)">

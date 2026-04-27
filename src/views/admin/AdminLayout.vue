@@ -7,11 +7,9 @@ import {
   Document, 
   Goods, 
   Picture, 
-  Menu, 
+  CircleCheck, 
   Fold, 
-  Expand, 
-  Avatar, 
-  Bell 
+  Expand 
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 
@@ -124,17 +122,17 @@ const goToUserPage = () => {
         
         <div class="header-right">
           <el-icon :size="20" class="notification-icon">
-            <Bell />
+            <CircleCheck />
           </el-icon>
           
           <el-dropdown @command="(command) => command === 'logout' && handleLogout()">
             <div class="user-info">
               <el-avatar :size="32" class="user-avatar">
-                <el-icon><Avatar /></el-icon>
+                <el-icon><UserFilled /></el-icon>
               </el-avatar>
               <span class="user-name">{{ currentUser.username }}</span>
               <el-icon :size="12" class="dropdown-icon">
-                <Menu />
+                <CircleCheck />
               </el-icon>
             </div>
             <template #dropdown>
