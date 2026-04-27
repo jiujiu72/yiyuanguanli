@@ -20,6 +20,12 @@ const routes = [
     meta: { title: '管理员登录' }
   },
   {
+    path: '/doctor/login',
+    name: 'DoctorLogin',
+    component: () => import('../views/doctor/DoctorLogin.vue'),
+    meta: { title: '医生登录' }
+  },
+  {
     path: '/dashboard',
     name: 'Dashboard',
     component: () => import('../views/Dashboard.vue'),
@@ -126,6 +132,37 @@ const routes = [
           title: '挂号信息管理',
           requiresAuth: true,
           role: 'admin'
+        }
+      }
+    ]
+  },
+  {
+    path: '/doctor',
+    component: () => import('../views/doctor/DoctorLayout.vue'),
+    redirect: '/doctor/dashboard',
+    meta: { 
+      requiresAuth: true,
+      role: 'doctor'
+    },
+    children: [
+      {
+        path: 'dashboard',
+        name: 'DoctorDashboard',
+        component: () => import('../views/doctor/pages/DoctorDashboard.vue'),
+        meta: { 
+          title: '医生工作台',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'appointments',
+        name: 'DoctorAppointments',
+        component: () => import('../views/doctor/pages/DoctorAppointment.vue'),
+        meta: { 
+          title: '预约管理',
+          requiresAuth: true,
+          role: 'doctor'
         }
       }
     ]

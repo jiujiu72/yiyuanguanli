@@ -4,7 +4,8 @@ const ROLE_KEY = 'hospital_user_role'
 
 export const ROLES = {
   ADMIN: 'admin',
-  USER: 'user'
+  USER: 'user',
+  DOCTOR: 'doctor'
 }
 
 export function getToken() {
@@ -50,6 +51,10 @@ export function isAdmin() {
 
 export function isUser() {
   return getRole() === ROLES.USER
+}
+
+export function isDoctor() {
+  return getRole() === ROLES.DOCTOR
 }
 
 export function isLoggedIn() {

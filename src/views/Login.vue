@@ -368,9 +368,12 @@ const handleTabChange = (tab) => {
             </el-tab-pane>
           </el-tabs>
           
-          <div class="admin-entry">
+          <div class="entry-section">
             <el-button link icon="Setting" @click="router.push('/admin/login')">
               管理员登录入口
+            </el-button>
+            <el-button link icon="Setting" @click="router.push('/doctor/login')">
+              医生登录入口
             </el-button>
           </div>
         </div>
@@ -572,17 +575,20 @@ const handleTabChange = (tab) => {
   background: linear-gradient(135deg, #3a8ee6 0%, #5daf34 100%);
 }
 
-.admin-entry {
+.entry-section {
   margin-top: 20px;
   text-align: center;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
 }
 
-.admin-entry :deep(.el-button) {
+.entry-section :deep(.el-button) {
   color: #909399;
   font-size: 14px;
 }
 
-.admin-entry :deep(.el-button:hover) {
+.entry-section :deep(.el-button:hover) {
   color: #e94560;
 }
 
