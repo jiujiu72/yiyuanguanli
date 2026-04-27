@@ -369,12 +369,22 @@ const goToAdminLogin = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 120px;
-  height: 120px;
+  width: 140px;
+  height: 140px;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 50%;
-  overflow: hidden;
   animation: pulse 2s ease-in-out infinite;
+  position: relative;
+}
+
+.medical-icon .el-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 @keyframes pulse {
@@ -446,8 +456,16 @@ const goToAdminLogin = () => {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
   flex-shrink: 0;
+  position: relative;
+}
+
+.feature-icon .el-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
 }
 
 .feature-text {
@@ -506,7 +524,15 @@ const goToAdminLogin = () => {
   justify-content: center;
   margin: 0 auto 20px;
   box-shadow: 0 4px 15px rgba(64, 158, 255, 0.3);
-  overflow: hidden;
+  position: relative;
+}
+
+.card-icon .el-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
 }
 
 .card-title {
