@@ -2,7 +2,7 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Plus, Edit, Delete, Picture } from '@element-plus/icons-vue'
-import ImagePreview from '../../components/ImagePreview.vue'
+import ImagePreview from '../../../components/ImagePreview.vue'
 
 const loading = ref(false)
 const dialogVisible = ref(false)
