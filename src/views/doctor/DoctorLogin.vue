@@ -367,7 +367,13 @@ const goToAdminLogin = () => {
 .medical-icon {
   margin-bottom: 30px;
   display: flex;
+  align-items: center;
   justify-content: center;
+  width: 120px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  overflow: hidden;
   animation: pulse 2s ease-in-out infinite;
 }
 
@@ -376,7 +382,7 @@ const goToAdminLogin = () => {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.05);
+    transform: scale(1.02);
   }
 }
 
@@ -440,6 +446,8 @@ const goToAdminLogin = () => {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .feature-text {
@@ -498,6 +506,7 @@ const goToAdminLogin = () => {
   justify-content: center;
   margin: 0 auto 20px;
   box-shadow: 0 4px 15px rgba(64, 158, 255, 0.3);
+  overflow: hidden;
 }
 
 .card-title {
