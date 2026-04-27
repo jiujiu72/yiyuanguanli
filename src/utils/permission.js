@@ -1,4 +1,4 @@
-import { isLoggedIn, isAdmin, getRole } from './auth'
+import { isLoggedIn, isAdmin, isDoctor, getRole } from './auth'
 
 export function hasPermission(requiredRole) {
   if (!requiredRole) return true
@@ -9,8 +9,12 @@ export function hasPermission(requiredRole) {
     return isAdmin()
   }
   
+  if (requiredRole === 'doctor') {
+    return isDoctor()
+  }
+  
   if (requiredRole === 'user') {
-    return isLoggedIn()
+    return isLoggedIn() && !isAdmin() && !isDoctor()
   }
   
   return false
@@ -21,9 +25,15 @@ export function checkRoutePermission(to) {
   
   if (requiresAuth) {
     if (!isLoggedIn()) {
+      let redirectPath = '/login'
+      if (role === 'admin') {
+        redirectPath = '/admin/login'
+      } else if (role === 'doctor') {
+        redirectPath = '/doctor/login'
+      }
       return {
         allowed: false,
-        redirect: role === 'admin' ? '/admin/login' : '/login'
+        redirect: redirectPath
       }
     }
     
