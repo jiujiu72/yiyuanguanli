@@ -16,7 +16,7 @@ import {
   getPrescriptionById,
   getPrescriptionStatusText,
   getPrescriptionStatusType
-} from '../../utils/prescriptionData'
+} from '../../../utils/prescriptionData'
 
 const router = useRouter()
 const route = useRoute()

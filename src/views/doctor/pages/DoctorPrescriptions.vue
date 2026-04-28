@@ -12,7 +12,7 @@ import {
   View,
   Printer
 } from '@element-plus/icons-vue'
-import { getUserInfo } from '../../utils/auth'
+import { getUserInfo } from '../../../utils/auth'
 import {
   prescriptions,
   getPrescriptionsByDoctorId,
@@ -22,7 +22,7 @@ import {
   generatePrescriptionId,
   generatePrescriptionNo,
   getMedicineById
-} from '../../utils/prescriptionData'
+} from '../../../utils/prescriptionData'
 
 const router = useRouter()
 
@@ -169,7 +169,6 @@ onMounted(() => {
         <el-input
           v-model="searchKeyword"
           placeholder="搜索处方号、患者姓名、诊断..."
-          prefix-icon="Search"
           clearable
           class="search-input"
           @clear="currentPage = 1"

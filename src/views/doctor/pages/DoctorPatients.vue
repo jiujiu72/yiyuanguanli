@@ -17,13 +17,12 @@ import {
   Delete,
   Bell,
   ChatDotRound,
-  Tag,
-  MedicineBox,
   List,
   Warning,
   Close,
   Check,
-  Star
+  Star,
+  Collection
 } from '@element-plus/icons-vue'
 import { 
   appointments, 
@@ -60,7 +59,6 @@ import {
 import { getUserInfo } from '../../../utils/auth'
 
 const iconMap = {
-  MedicineBox,
   List,
   Warning,
   Calendar,
@@ -570,7 +568,7 @@ onMounted(() => {
             </div>
             <div class="action-buttons">
               <el-button type="primary" link size="small" @click.stop="openTagDialog(patient)">
-                <el-icon><Tag /></el-icon>
+                <el-icon><Collection /></el-icon>
                 标签
               </el-button>
               <el-button type="primary" link size="small" class="view-btn">

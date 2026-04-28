@@ -233,7 +233,7 @@ const handleLogout = () => {
             </div>
             <div class="card-arrow">
               <el-icon :size="20" color="#94a3b8">
-                <el-icon><ArrowRight /></el-icon>
+                <ArrowRight />
               </el-icon>
             </div>
           </div>

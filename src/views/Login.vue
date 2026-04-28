@@ -254,7 +254,6 @@ const goToDoctorLogin = () => {
                   <el-input
                     v-model="loginForm.username"
                     placeholder="请输入账号"
-                    prefix-icon="User"
                     clearable
                     size="large"
                   >
@@ -271,7 +270,6 @@ const goToDoctorLogin = () => {
                     v-model="loginForm.password"
                     type="password"
                     placeholder="请输入密码"
-                    prefix-icon="Lock"
                     show-password
                     clearable
                     size="large"
@@ -312,7 +310,6 @@ const goToDoctorLogin = () => {
                   <el-input
                     v-model="registerForm.username"
                     placeholder="请输入账号（3-20位字符）"
-                    prefix-icon="User"
                     clearable
                     size="large"
                   >
@@ -328,7 +325,6 @@ const goToDoctorLogin = () => {
                   <el-input
                     v-model="registerForm.phone"
                     placeholder="请输入手机号"
-                    prefix-icon="Phone"
                     clearable
                     size="large"
                     maxlength="11"
@@ -346,7 +342,6 @@ const goToDoctorLogin = () => {
                     v-model="registerForm.password"
                     type="password"
                     placeholder="请输入密码（6-20位字母、数字、下划线）"
-                    prefix-icon="Lock"
                     show-password
                     clearable
                     size="large"
@@ -364,7 +359,6 @@ const goToDoctorLogin = () => {
                     v-model="registerForm.confirmPassword"
                     type="password"
                     placeholder="请再次输入密码"
-                    prefix-icon="Lock"
                     show-password
                     clearable
                     size="large"
@@ -395,10 +389,12 @@ const goToDoctorLogin = () => {
           </el-tabs>
           
           <div class="entry-section">
-            <el-button link icon="Setting" @click="goToAdminLogin">
+            <el-button link @click="goToAdminLogin">
+              <el-icon><Setting /></el-icon>
               管理员登录入口
             </el-button>
-            <el-button link icon="Setting" @click="goToDoctorLogin">
+            <el-button link @click="goToDoctorLogin">
+              <el-icon><Setting /></el-icon>
               医生登录入口
             </el-button>
           </div>
