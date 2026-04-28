@@ -12,7 +12,13 @@ import {
   Expand,
   User,
   Calendar,
-  ChatDotRound
+  ChatDotRound,
+  DataAnalysis,
+  Lock,
+  List,
+  Money,
+  Bell,
+  PieChart
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 
@@ -31,6 +37,11 @@ const menuItems = [
     index: '/admin/dashboard',
     title: '管理首页',
     icon: Setting
+  },
+  {
+    index: '/admin/statistics',
+    title: '数据统计',
+    icon: PieChart
   },
   {
     index: '/admin/doctor-management',
@@ -71,6 +82,26 @@ const menuItems = [
     index: '/admin/banner-management',
     title: '首页轮播图管理',
     icon: Picture
+  },
+  {
+    index: '/admin/rbac',
+    title: '权限管理',
+    icon: Lock
+  },
+  {
+    index: '/admin/operation-logs',
+    title: '操作日志',
+    icon: List
+  },
+  {
+    index: '/admin/financial-reconciliation',
+    title: '财务对账',
+    icon: Money
+  },
+  {
+    index: '/admin/announcements',
+    title: '系统公告',
+    icon: Bell
   }
 ]
 
