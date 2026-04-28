@@ -17,7 +17,7 @@ import {
   WarningFilled,
   Star,
   ArrowLeft,
-  Send,
+  Upload,
   Picture,
   Paperclip
 } from '@element-plus/icons-vue'
@@ -614,7 +614,7 @@ onMounted(() => {
               />
               <div class="send-btn">
                 <el-button type="primary" @click="handleSendMessage">
-                  <el-icon><Send /></el-icon>
+                  <el-icon><Upload /></el-icon>
                   发送
                 </el-button>
               </div>
