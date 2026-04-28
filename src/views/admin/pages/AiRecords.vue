@@ -17,6 +17,7 @@ import {
   getAiStatistics,
   getHotQuestions
 } from '../../../utils/aiData'
+import { getDepartmentName } from '../../../utils/appointmentData'
 
 const activeTab = ref('records')
 const conversations = ref([])
