@@ -61,7 +61,7 @@ const permissionAssignVisible = ref(false)
 const assignedPermissions = ref([])
 const currentRoleForAssign = ref(null)
 
-const checkedPermissions = ref(new Set())
+const checkedPermissions = ref([])
 const indeterminatePermissions = ref(new Set())
 
 const loadData = () => {
@@ -221,59 +221,60 @@ const handleSaveUser = () => {
 const handleAssignPermission = (role) => {
   currentRoleForAssign.value = role
   assignedPermissions.value = [...role.permissions]
-  checkedPermissions.value = new Set(role.permissions)
+  checkedPermissions.value = [...role.permissions]
   indeterminatePermissions.value = new Set()
   permissionAssignVisible.value = true
 }
 
 const handleCheckAll = (moduleId, children) => {
   const childIds = Object.values(children).map(c => c.id)
-  const allChecked = childIds.every(id => checkedPermissions.value.has(id))
+  const allChecked = childIds.every(id => checkedPermissions.value.includes(id))
   
   if (allChecked) {
-    checkedPermissions.value.delete(moduleId)
-    childIds.forEach(id => checkedPermissions.value.delete(id))
+    checkedPermissions.value = checkedPermissions.value.filter(id => id !== moduleId && !childIds.includes(id))
   } else {
-    checkedPermissions.value.add(moduleId)
-    childIds.forEach(id => checkedPermissions.value.add(id))
+    const idsToAdd = [moduleId, ...childIds].filter(id => !checkedPermissions.value.includes(id))
+    checkedPermissions.value = [...checkedPermissions.value, ...idsToAdd]
   }
 }
 
 const handleCheckChild = (moduleId, childId, children) => {
-  if (checkedPermissions.value.has(childId)) {
-    checkedPermissions.value.delete(childId)
+  if (checkedPermissions.value.includes(childId)) {
+    checkedPermissions.value = checkedPermissions.value.filter(id => id !== childId)
   } else {
-    checkedPermissions.value.add(childId)
+    checkedPermissions.value = [...checkedPermissions.value, childId]
   }
   
   const childIds = Object.values(children).map(c => c.id)
-  const checkedCount = childIds.filter(id => checkedPermissions.value.has(id)).length
+  const checkedCount = childIds.filter(id => checkedPermissions.value.includes(id)).length
   
   if (checkedCount === 0) {
-    checkedPermissions.value.delete(moduleId)
+    checkedPermissions.value = checkedPermissions.value.filter(id => id !== moduleId)
     indeterminatePermissions.value.delete(moduleId)
   } else if (checkedCount === childIds.length) {
-    checkedPermissions.value.add(moduleId)
+    if (!checkedPermissions.value.includes(moduleId)) {
+      checkedPermissions.value = [...checkedPermissions.value, moduleId]
+    }
     indeterminatePermissions.value.delete(moduleId)
   } else {
-    checkedPermissions.value.delete(moduleId)
+    checkedPermissions.value = checkedPermissions.value.filter(id => id !== moduleId)
     indeterminatePermissions.value.add(moduleId)
   }
 }
 
 const isModuleChecked = (moduleId, children) => {
   const childIds = Object.values(children).map(c => c.id)
-  return childIds.every(id => checkedPermissions.value.has(id))
+  return childIds.every(id => checkedPermissions.value.includes(id))
 }
 
 const isModuleIndeterminate = (moduleId, children) => {
   const childIds = Object.values(children).map(c => c.id)
-  const checkedCount = childIds.filter(id => checkedPermissions.value.has(id)).length
+  const checkedCount = childIds.filter(id => checkedPermissions.value.includes(id)).length
   return checkedCount > 0 && checkedCount < childIds.length
 }
 
 const handleSavePermissions = () => {
-  const newPermissions = Array.from(checkedPermissions.value)
+  const newPermissions = [...checkedPermissions.value]
   updateRole(currentRoleForAssign.value.id, { permissions: newPermissions })
   permissionAssignVisible.value = false
   loadData()
