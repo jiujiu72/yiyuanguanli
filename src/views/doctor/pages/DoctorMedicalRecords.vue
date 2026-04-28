@@ -3,7 +3,6 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
-  Notepad, 
   Search, 
   Refresh,
   Plus,
@@ -13,8 +12,7 @@ import {
   Unlock,
   User,
   Calendar,
-  Document,
-  MedicineBox
+  Document
 } from '@element-plus/icons-vue'
 import { 
   medicalRecords,
@@ -330,7 +328,7 @@ onMounted(() => {
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-icon" style="background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);">
-          <el-icon :size="24" color="#ffffff"><Notepad /></el-icon>
+          <el-icon :size="24" color="#ffffff"><Document /></el-icon>
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ stats.total }}</div>
@@ -625,7 +623,7 @@ onMounted(() => {
         
         <div v-if="selectedRecord.prescription && selectedRecord.prescription.length > 0" class="detail-section">
           <div class="section-title">
-            <el-icon><MedicineBox /></el-icon>
+            <el-icon><Document /></el-icon>
             处方
           </div>
           <el-table :data="selectedRecord.prescription" size="small" border>

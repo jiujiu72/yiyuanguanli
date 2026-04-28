@@ -12,10 +12,8 @@ import {
   Refresh,
   ArrowUp,
   ArrowDown,
-  MedicineBox,
   PieChart,
-  Timer,
-  DatePicker
+  Timer
 } from '@element-plus/icons-vue'
 import { 
   getOverviewStats,
@@ -365,7 +363,7 @@ const getMaxValue = (array, key) => {
         <template #header>
           <div class="card-header">
             <div class="card-title">
-              <el-icon><MedicineBox /></el-icon>
+              <el-icon><Document /></el-icon>
               科室分布
             </div>
           </div>
@@ -557,7 +555,7 @@ const getMaxValue = (array, key) => {
       <template #header>
         <div class="card-header">
           <div class="card-title">
-            <el-icon><DatePicker /></el-icon>
+            <el-icon><Calendar /></el-icon>
             周度运营模式
           </div>
         </div>
