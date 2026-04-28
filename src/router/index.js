@@ -504,6 +504,36 @@ const routes = [
           requiresAuth: true,
           role: 'doctor'
         }
+      },
+      {
+        path: 'reports',
+        name: 'DoctorReports',
+        component: () => import('../views/doctor/pages/DoctorReports.vue'),
+        meta: { 
+          title: '报告管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'prescription-templates',
+        name: 'DoctorPrescriptionTemplates',
+        component: () => import('../views/doctor/pages/DoctorPrescriptionTemplates.vue'),
+        meta: { 
+          title: '处方模板管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'medical-record-templates',
+        name: 'DoctorMedicalRecordTemplates',
+        component: () => import('../views/doctor/pages/DoctorMedicalRecordTemplates.vue'),
+        meta: { 
+          title: '病历模板管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
       }
     ]
   },

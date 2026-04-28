@@ -18,8 +18,31 @@ import {
   ArrowRight
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
+import ImageUpload from '../components/ImageUpload.vue'
+import { ElMessage } from 'element-plus'
 
 const router = useRouter()
+
+const avatarDialogVisible = ref(false)
+const avatarFiles = ref([])
+
+const openAvatarDialog = () => {
+  avatarFiles.value = []
+  avatarDialogVisible.value = true
+}
+
+const closeAvatarDialog = () => {
+  avatarDialogVisible.value = false
+}
+
+const saveAvatar = () => {
+  if (avatarFiles.value.length > 0) {
+    ElMessage.success('头像上传成功！')
+    closeAvatarDialog()
+  } else {
+    ElMessage.warning('请先选择头像图片')
+  }
+}
 
 const currentUser = computed(() => {
   return getUserInfo() || { username: '用户' }
@@ -147,13 +170,16 @@ const handleLogout = () => {
         </div>
       </div>
       <div class="header-right">
-        <div class="user-info">
+        <div class="user-info" @click="openAvatarDialog" style="cursor: pointer;">
           <div class="user-avatar">
             <el-icon :size="20" color="#3b82f6">
               <User />
             </el-icon>
           </div>
           <span class="user-name">{{ currentUser.username }}</span>
+          <el-icon :size="12" color="#909399" class="avatar-edit-icon">
+            <Picture />
+          </el-icon>
         </div>
         <button class="logout-btn" @click="handleLogout">
           退出
@@ -251,6 +277,40 @@ const handleLogout = () => {
         </div>
       </section>
     </main>
+
+    <el-dialog 
+      v-model="avatarDialogVisible" 
+      title="上传头像" 
+      width="500px"
+      :close-on-click-modal="false"
+    >
+      <div class="avatar-upload-content">
+        <ImageUpload 
+          v-model="avatarFiles"
+          :max-count="1"
+          :max-size="5"
+          accept="image/*"
+          list-type="picture-card"
+          placeholder="点击上传头像"
+          tip="支持 JPG、PNG 格式，文件大小不超过 5MB"
+        />
+        <div class="avatar-preview-tip" v-if="avatarFiles.length > 0">
+          <el-alert 
+            title="头像已选择，点击保存完成上传" 
+            type="success" 
+            :closable="false"
+            show-icon
+          />
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="closeAvatarDialog">取消</el-button>
+        <el-button type="primary" @click="saveAvatar" :disabled="avatarFiles.length === 0">
+          保存头像
+        </el-button>
+      </template>
+    </el-dialog>
 
     <footer class="dashboard-footer">
       <p class="footer-text">© 2026 智慧医院管理系统 - 为您的健康保驾护航</p>
@@ -374,6 +434,26 @@ const handleLogout = () => {
   color: #ef4444;
   border-color: #fecaca;
   background: #fef2f2;
+}
+
+.avatar-edit-icon {
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+.user-info:hover .avatar-edit-icon {
+  opacity: 1;
+}
+
+.avatar-upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-preview-tip {
+  width: 100%;
 }
 
 /* ===== 主内容区域 ===== */
