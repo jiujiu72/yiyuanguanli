@@ -7,7 +7,6 @@ import {
   ShoppingCart,
   Bell,
   View,
-  Truck,
   Document,
   Phone,
   Location
@@ -335,7 +334,7 @@ onMounted(() => {
               size="small"
               @click="handleViewLogistics(order, $event)"
             >
-              <el-icon><Truck /></el-icon>
+              <el-icon><ShoppingCart /></el-icon>
               查看物流
             </el-button>
 

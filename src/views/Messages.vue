@@ -10,7 +10,6 @@ import {
   Bell,
   Calendar,
   ChatDotRound,
-  Truck,
   Wallet,
   InfoFilled
 } from '@element-plus/icons-vue'
@@ -41,7 +40,7 @@ const categories = [
   { value: 'all', label: '全部消息', icon: Bell },
   { value: 'appointment', label: '预约通知', icon: Calendar },
   { value: 'consultation', label: '问诊消息', icon: ChatDotRound },
-  { value: 'order', label: '订单通知', icon: Truck },
+  { value: 'order', label: '订单通知', icon: ShoppingCart },
   { value: 'system', label: '系统通知', icon: InfoFilled }
 ]
 
