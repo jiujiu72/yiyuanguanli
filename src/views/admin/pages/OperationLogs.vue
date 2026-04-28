@@ -7,8 +7,8 @@ import {
   Refresh, 
   View,
   Clock,
-  CheckCircle,
-  CloseCircle,
+  CircleCheck,
+  Close,
   UserFilled
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -144,9 +144,9 @@ const getActionTagType = (type) => {
 
 const getStatusTag = (status) => {
   if (status === 'success') {
-    return { type: 'success', text: '成功', icon: CheckCircle }
+    return { type: 'success', text: '成功', icon: CircleCheck }
   }
-  return { type: 'danger', text: '失败', icon: CloseCircle }
+  return { type: 'danger', text: '失败', icon: Close }
 }
 
 onMounted(() => {
@@ -214,7 +214,7 @@ onMounted(() => {
       </div>
       <div class="stat-card total">
         <div class="stat-icon">
-          <el-icon :size="24"><CheckCircle /></el-icon>
+          <el-icon :size="24"><CircleCheck /></el-icon>
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ statistics.avgResponseTime }}ms</div>

@@ -11,7 +11,6 @@ import {
   Bell,
   User,
   ChatDotRound,
-  Notepad,
   DataAnalysis,
   Setting
 } from '@element-plus/icons-vue'
@@ -51,7 +50,7 @@ const menuItems = [
   {
     index: '/doctor/medical-records',
     title: '病历管理',
-    icon: Notepad
+    icon: Document
   },
   {
     index: '/doctor/patients',
