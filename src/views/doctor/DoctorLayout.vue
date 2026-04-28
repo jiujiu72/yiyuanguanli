@@ -17,7 +17,12 @@ import {
   View,
   Check,
   Clock,
-  DocumentChecked
+  DocumentChecked,
+  Report,
+  Grid,
+  EditPen,
+  Upload,
+  Avatar
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 import { 
@@ -168,14 +173,29 @@ const menuItems = [
     icon: ChatDotRound
   },
   {
+    index: '/doctor/reports',
+    title: '报告管理',
+    icon: Report
+  },
+  {
     index: '/doctor/prescriptions',
     title: '处方管理',
     icon: DocumentChecked
   },
   {
+    index: '/doctor/prescription-templates',
+    title: '处方模板',
+    icon: Grid
+  },
+  {
     index: '/doctor/medical-records',
     title: '病历管理',
     icon: Document
+  },
+  {
+    index: '/doctor/medical-record-templates',
+    title: '病历模板',
+    icon: EditPen
   },
   {
     index: '/doctor/patients',

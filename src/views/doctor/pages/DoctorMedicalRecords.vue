@@ -28,10 +28,26 @@ import {
 } from '../../../utils/medicalRecordData'
 import { getDepartmentName } from '../../../utils/appointmentData'
 import { getUserInfo } from '../../../utils/auth'
+import {
+  getRecordTemplatesByDoctor,
+  searchRecordTemplates,
+  getRecordTemplateById,
+  incrementRecordTemplateUseCount,
+  fillTemplateWithQuickInput,
+  getRecordTemplateCategoryName,
+  medicalRecordTemplateCategories,
+  quickInputSnippets
+} from '../../../utils/medicalRecordTemplateData'
+import { Grid, EditPen } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
 const currentDoctorId = ref(null)
+const templateDialogVisible = ref(false)
+const templateSearch = ref('')
+const templateCategoryFilter = ref('')
+const selectedTemplate = ref(null)
+const quickInputValues = ref({})
 const loading = ref(false)
 const showDetail = ref(false)
 const showForm = ref(false)
@@ -113,6 +129,94 @@ const stats = computed(() => {
     today: allRecords.filter(r => r.visitDate === today).length
   }
 })
+
+const availableTemplates = computed(() => {
+  const doctorId = currentDoctorId.value || 1
+  let templates = getRecordTemplatesByDoctor(doctorId, true)
+  
+  if (templateCategoryFilter.value) {
+    templates = templates.filter(t => t.category === templateCategoryFilter.value)
+  }
+  
+  if (templateSearch.value) {
+    templates = searchRecordTemplates(templateSearch.value, doctorId)
+  }
+  
+  return templates
+})
+
+const openTemplateDialog = () => {
+  templateSearch.value = ''
+  templateCategoryFilter.value = ''
+  selectedTemplate.value = null
+  quickInputValues.value = {}
+  templateDialogVisible.value = true
+}
+
+const closeTemplateDialog = () => {
+  templateDialogVisible.value = false
+}
+
+const selectTemplate = (template) => {
+  selectedTemplate.value = selectedTemplate.value?.id === template.id ? null : template
+  if (selectedTemplate.value) {
+    quickInputValues.value = {}
+    selectedTemplate.value.quickInputFields?.forEach(field => {
+      quickInputValues.value[field.key] = field.defaultValue || ''
+    })
+  }
+}
+
+const applyTemplate = () => {
+  if (!selectedTemplate.value) {
+    return
+  }
+  
+  const template = selectedTemplate.value
+  incrementRecordTemplateUseCount(template.id)
+  
+  const filledContent = fillTemplateWithQuickInput(template.content, quickInputValues.value)
+  
+  if (filledContent.chiefComplaint) {
+    recordForm.chiefComplaint = filledContent.chiefComplaint
+  }
+  if (filledContent.presentIllness) {
+    recordForm.presentIllness = filledContent.presentIllness
+  }
+  if (filledContent.pastHistory) {
+    recordForm.pastHistory = filledContent.pastHistory
+  }
+  if (filledContent.personalHistory) {
+    recordForm.personalHistory = filledContent.personalHistory
+  }
+  if (filledContent.familyHistory) {
+    recordForm.familyHistory = filledContent.familyHistory
+  }
+  if (filledContent.physicalExamination) {
+    recordForm.physicalExamination = filledContent.physicalExamination
+  }
+  if (filledContent.auxiliaryExamination) {
+    recordForm.auxiliaryExamination = filledContent.auxiliaryExamination
+  }
+  if (filledContent.preliminaryDiagnosis) {
+    recordForm.preliminaryDiagnosis = filledContent.preliminaryDiagnosis
+  }
+  if (filledContent.treatmentPlan) {
+    recordForm.treatmentPlan = filledContent.treatmentPlan
+  }
+  
+  ElMessage.success(`已应用模板：${template.name}`)
+  closeTemplateDialog()
+}
+
+const insertSnippet = (field, text) => {
+  if (recordForm[field]) {
+    recordForm[field] += '\n' + text
+  } else {
+    recordForm[field] = text
+  }
+  ElMessage.success('已插入常用短语')
+}
 
 const handleSearch = () => {
   loading.value = true
@@ -723,15 +827,41 @@ onMounted(() => {
         
         <el-card class="form-section">
           <template #header>
-            <div class="form-section-title">病史记录</div>
+            <div class="form-section-title" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>病史记录</span>
+              <el-button type="warning" size="small" @click="openTemplateDialog">
+                <el-icon><Grid /></el-icon>
+                使用模板
+              </el-button>
+            </div>
           </template>
           <el-form-item label="主诉" required>
-            <el-input 
-              v-model="recordForm.chiefComplaint" 
-              type="textarea" 
-              :rows="2" 
-              placeholder="请输入主诉"
-            />
+            <div style="display: flex; gap: 8px; align-items: flex-start;">
+              <el-input 
+                v-model="recordForm.chiefComplaint" 
+                type="textarea" 
+                :rows="2" 
+                placeholder="请输入主诉"
+                style="flex: 1"
+              />
+              <el-dropdown @command="(cmd) => insertSnippet('chiefComplaint', cmd)" trigger="click">
+                <el-button size="small" type="primary">
+                  <el-icon><EditPen /></el-icon>
+                  常用语
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item 
+                      v-for="item in quickInputSnippets.chiefComplaint" 
+                      :key="item.id"
+                      :command="item.text"
+                    >
+                      {{ item.text }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
           </el-form-item>
           <el-form-item label="现病史">
             <el-input 
@@ -883,6 +1013,142 @@ onMounted(() => {
             {{ editingRecord ? '保存完成' : '完成病历' }}
           </el-button>
         </span>
+      </template>
+    </el-dialog>
+
+    <el-dialog 
+      v-model="templateDialogVisible" 
+      title="选择病历模板" 
+      width="900px"
+      :close-on-click-modal="false"
+    >
+      <div class="template-dialog-content">
+        <div class="template-filter-section">
+          <el-select 
+            v-model="templateCategoryFilter" 
+            placeholder="全部分类" 
+            clearable
+            style="width: 150px"
+          >
+            <el-option
+              v-for="cat in medicalRecordTemplateCategories"
+              :key="cat.value"
+              :label="cat.name"
+              :value="cat.value"
+            />
+          </el-select>
+          <el-input
+            v-model="templateSearch"
+            placeholder="搜索模板名称、描述..."
+            prefix-icon="Search"
+            clearable
+            style="width: 250px; margin-left: 12px"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
+
+        <div class="template-list">
+          <div
+            v-for="template in availableTemplates"
+            :key="template.id"
+            class="template-item"
+            :class="{ 'is-selected': selectedTemplate?.id === template.id }"
+            @click="selectTemplate(template)"
+          >
+            <div class="template-info">
+              <div class="template-header">
+                <span class="template-name">{{ template.name }}</span>
+                <el-tag 
+                  v-if="template.isPublic" 
+                  size="small" 
+                  type="info"
+                >公共模板</el-tag>
+                <el-tag 
+                  v-else
+                  size="small" 
+                  type="success"
+                >我的模板</el-tag>
+              </div>
+              <div class="template-meta">
+                <el-tag size="small" type="warning">{{ template.categoryName }}</el-tag>
+                <span class="use-count">使用 {{ template.useCount }} 次</span>
+              </div>
+              <div class="template-desc">
+                {{ template.description }}
+              </div>
+            </div>
+            <div class="template-selector">
+              <el-radio :model-value="selectedTemplate?.id === template.id" />
+            </div>
+          </div>
+
+          <div v-if="availableTemplates.length === 0" class="empty-templates">
+            <el-empty description="未找到匹配的模板" />
+          </div>
+        </div>
+
+        <el-divider v-if="selectedTemplate" />
+
+        <div v-if="selectedTemplate" class="template-detail-section">
+          <h4 class="detail-title">快速录入字段</h4>
+          <el-form :model="quickInputValues" label-width="120px" size="small">
+            <el-row :gutter="20">
+              <el-col 
+                v-for="field in selectedTemplate.quickInputFields" 
+                :key="field.key"
+                :span="12"
+              >
+                <el-form-item :label="field.label">
+                  <el-input 
+                    v-if="field.type === 'text'"
+                    v-model="quickInputValues[field.key]"
+                    :placeholder="field.placeholder"
+                  />
+                  <el-input-number 
+                    v-else-if="field.type === 'number'"
+                    v-model="quickInputValues[field.key]"
+                    :min="0"
+                    :placeholder="field.placeholder"
+                    style="width: 100%"
+                  />
+                  <el-select 
+                    v-else-if="field.type === 'select'"
+                    v-model="quickInputValues[field.key]"
+                    placeholder="请选择"
+                    style="width: 100%"
+                  >
+                    <el-option 
+                      v-for="opt in field.options" 
+                      :key="opt.value"
+                      :label="opt.label"
+                      :value="opt.value"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+          
+          <h4 class="detail-title" style="margin-top: 20px">模板预览</h4>
+          <el-descriptions :column="1" border size="small">
+            <el-descriptions-item label="主诉">
+              {{ selectedTemplate.content.chiefComplaint || '无' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="初步诊断">
+              {{ selectedTemplate.content.preliminaryDiagnosis || '无' }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="closeTemplateDialog">取消</el-button>
+        <el-button type="primary" @click="applyTemplate" :disabled="!selectedTemplate">
+          应用模板
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -1124,6 +1390,100 @@ onMounted(() => {
   font-size: 14px;
   font-weight: 600;
   color: #303133;
+}
+
+.template-dialog-content {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.template-filter-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.template-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+}
+
+.template-item:hover {
+  background: #f0f7ff;
+}
+
+.template-item.is-selected {
+  background: #ecf5ff;
+  border-color: #409eff;
+}
+
+.template-info {
+  flex: 1;
+}
+
+.template-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.template-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.template-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.use-count {
+  font-size: 13px;
+  color: #909399;
+}
+
+.template-desc {
+  font-size: 13px;
+  color: #606266;
+  margin-top: 4px;
+}
+
+.template-selector {
+  margin-left: 16px;
+}
+
+.empty-templates {
+  padding: 40px;
+}
+
+.template-detail-section {
+  margin-top: 16px;
+}
+
+.detail-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 16px;
 }
 
 @media (max-width: 768px) {

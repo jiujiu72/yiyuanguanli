@@ -12,7 +12,8 @@ import {
   Delete,
   ArrowLeft,
   Check,
-  Close
+  Close,
+  Grid
 } from '@element-plus/icons-vue'
 import { getUserInfo } from '../../utils/auth'
 import {
@@ -25,6 +26,14 @@ import {
   prescriptions,
   getPrescriptionById
 } from '../../utils/prescriptionData'
+import {
+  getTemplatesByDoctor,
+  searchTemplates,
+  getTemplateById,
+  incrementTemplateUseCount,
+  getTemplateCategoryName,
+  prescriptionTemplateCategories
+} from '../../utils/prescriptionTemplateData'
 
 const router = useRouter()
 const route = useRoute()
@@ -57,6 +66,11 @@ const medicineDosage = ref('')
 const medicineCourse = ref('')
 const medicineRemark = ref('')
 
+const templateDialogVisible = ref(false)
+const templateSearch = ref('')
+const templateCategoryFilter = ref('')
+const selectedTemplate = ref(null)
+
 const usageOptions = [
   '口服',
   '外用',
@@ -78,6 +92,70 @@ const filteredMedicines = computed(() => {
 const totalAmount = computed(() => {
   return formData.value.medicines.reduce((sum, item) => sum + item.subtotal, 0)
 })
+
+const availableTemplates = computed(() => {
+  const doctorId = currentUser.value?.id || 1
+  let templates = getTemplatesByDoctor(doctorId, true)
+  
+  if (templateCategoryFilter.value) {
+    templates = templates.filter(t => t.category === templateCategoryFilter.value)
+  }
+  
+  if (templateSearch.value) {
+    templates = searchTemplates(templateSearch.value, doctorId)
+  }
+  
+  return templates
+})
+
+const openTemplateDialog = () => {
+  templateSearch.value = ''
+  templateCategoryFilter.value = ''
+  selectedTemplate.value = null
+  templateDialogVisible.value = true
+}
+
+const closeTemplateDialog = () => {
+  templateDialogVisible.value = false
+}
+
+const selectTemplate = (template) => {
+  selectedTemplate.value = selectedTemplate.value?.id === template.id ? null : template
+}
+
+const applyTemplate = () => {
+  if (!selectedTemplate.value) {
+    return
+  }
+  
+  const template = selectedTemplate.value
+  incrementTemplateUseCount(template.id)
+  
+  if (template.diagnosis) {
+    formData.value.diagnosis = template.diagnosis
+  }
+  if (template.remark) {
+    formData.value.remark = template.remark
+  }
+  
+  const existingMedicines = [...formData.value.medicines]
+  const templateMedicines = template.medicines.map(m => ({
+    ...m,
+    id: generateMedicineItemId()
+  }))
+  
+  templateMedicines.forEach(newMed => {
+    const exists = existingMedicines.some(m => m.medicineId === newMed.medicineId)
+    if (!exists) {
+      existingMedicines.push(newMed)
+    }
+  })
+  
+  formData.value.medicines = existingMedicines
+  
+  ElMessage.success(`已应用模板：${template.name}`)
+  closeTemplateDialog()
+}
 
 const handleBack = () => {
   router.push('/doctor/prescriptions')
@@ -370,6 +448,10 @@ onMounted(() => {
           <el-icon><Close /></el-icon>
           取消
         </el-button>
+        <el-button type="warning" @click="openTemplateDialog">
+          <el-icon><Grid /></el-icon>
+          使用模板
+        </el-button>
         <el-button type="primary" @click="savePrescription" :loading="loading">
           <el-icon><Document /></el-icon>
           保存草稿
@@ -650,6 +732,130 @@ onMounted(() => {
         </el-button>
       </template>
     </el-dialog>
+
+    <el-dialog 
+      v-model="templateDialogVisible" 
+      title="选择处方模板" 
+      width="800px"
+      :close-on-click-modal="false"
+    >
+      <div class="template-dialog-content">
+        <div class="template-filter-section">
+          <el-select 
+            v-model="templateCategoryFilter" 
+            placeholder="全部分类" 
+            clearable
+            style="width: 150px"
+          >
+            <el-option
+              v-for="cat in prescriptionTemplateCategories"
+              :key="cat.value"
+              :label="cat.name"
+              :value="cat.value"
+            />
+          </el-select>
+          <el-input
+            v-model="templateSearch"
+            placeholder="搜索模板名称、诊断..."
+            prefix-icon="Search"
+            clearable
+            style="width: 250px; margin-left: 12px"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
+
+        <div class="template-list">
+          <div
+            v-for="template in availableTemplates"
+            :key="template.id"
+            class="template-item"
+            :class="{ 'is-selected': selectedTemplate?.id === template.id }"
+            @click="selectTemplate(template)"
+          >
+            <div class="template-info">
+              <div class="template-header">
+                <span class="template-name">{{ template.name }}</span>
+                <el-tag 
+                  v-if="template.isPublic" 
+                  size="small" 
+                  type="info"
+                >公共模板</el-tag>
+                <el-tag 
+                  v-else
+                  size="small" 
+                  type="success"
+                >我的模板</el-tag>
+              </div>
+              <div class="template-meta">
+                <el-tag size="small" type="warning">{{ template.categoryName }}</el-tag>
+                <span class="use-count">使用 {{ template.useCount }} 次</span>
+              </div>
+              <div class="template-diagnosis">
+                <span class="label">诊断：</span>
+                <span>{{ template.diagnosis }}</span>
+              </div>
+              <div class="template-medicines">
+                <span class="label">药品：</span>
+                <span>{{ template.medicines.length }} 种</span>
+              </div>
+            </div>
+            <div class="template-selector">
+              <el-radio :model-value="selectedTemplate?.id === template.id" />
+            </div>
+          </div>
+
+          <div v-if="availableTemplates.length === 0" class="empty-templates">
+            <el-empty description="未找到匹配的模板" />
+          </div>
+        </div>
+
+        <el-divider v-if="selectedTemplate" />
+
+        <div v-if="selectedTemplate" class="template-detail-section">
+          <h4 class="detail-title">模板详情</h4>
+          <el-descriptions :column="2" border size="small">
+            <el-descriptions-item label="模板名称">{{ selectedTemplate.name }}</el-descriptions-item>
+            <el-descriptions-item label="分类">{{ selectedTemplate.categoryName }}</el-descriptions-item>
+            <el-descriptions-item label="医生">{{ selectedTemplate.doctorName }}</el-descriptions-item>
+            <el-descriptions-item label="使用次数">{{ selectedTemplate.useCount }}</el-descriptions-item>
+          </el-descriptions>
+          
+          <div class="template-desc" style="margin-top: 16px">
+            <span class="label">描述：</span>
+            <span>{{ selectedTemplate.description }}</span>
+          </div>
+          
+          <div class="template-remark" style="margin-top: 8px">
+            <span class="label">备注：</span>
+            <span>{{ selectedTemplate.remark }}</span>
+          </div>
+
+          <h4 class="detail-title" style="margin-top: 20px">药品清单</h4>
+          <el-table :data="selectedTemplate.medicines" size="small" border>
+            <el-table-column prop="medicineName" label="药品名称" min-width="150" />
+            <el-table-column prop="specification" label="规格" width="120" />
+            <el-table-column prop="quantity" label="数量" width="80">
+              <template #default="scope">
+                {{ scope.row.quantity }} {{ scope.row.unit }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="usage" label="用法" width="80" />
+            <el-table-column prop="dosage" label="用量" min-width="150" show-overflow-tooltip />
+            <el-table-column prop="course" label="疗程" width="80" />
+          </el-table>
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="closeTemplateDialog">取消</el-button>
+        <el-button type="primary" @click="applyTemplate" :disabled="!selectedTemplate">
+          应用模板
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -869,6 +1075,107 @@ onMounted(() => {
   font-weight: 600;
   color: #303133;
   margin-bottom: 16px;
+}
+
+.template-dialog-content {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.template-filter-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.template-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+}
+
+.template-item:hover {
+  background: #f0f7ff;
+}
+
+.template-item.is-selected {
+  background: #ecf5ff;
+  border-color: #409eff;
+}
+
+.template-info {
+  flex: 1;
+}
+
+.template-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.template-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.template-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.use-count {
+  font-size: 13px;
+  color: #909399;
+}
+
+.template-diagnosis,
+.template-medicines {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 4px;
+}
+
+.template-diagnosis .label,
+.template-medicines .label,
+.template-desc .label,
+.template-remark .label {
+  color: #909399;
+}
+
+.template-selector {
+  margin-left: 16px;
+}
+
+.empty-templates {
+  padding: 40px;
+}
+
+.template-detail-section {
+  margin-top: 16px;
+}
+
+.template-desc,
+.template-remark {
+  font-size: 13px;
+  color: #606266;
 }
 
 @media (max-width: 768px) {
