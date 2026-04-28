@@ -76,6 +76,106 @@ const routes = [
     }
   },
   {
+    path: '/pharmacy',
+    name: 'Pharmacy',
+    component: () => import('../views/Pharmacy.vue'),
+    meta: { 
+      title: '在线药房',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/medicine/:id',
+    name: 'MedicineDetail',
+    component: () => import('../views/MedicineDetail.vue'),
+    meta: { 
+      title: '药品详情',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/shopping-cart',
+    name: 'ShoppingCart',
+    component: () => import('../views/ShoppingCart.vue'),
+    meta: { 
+      title: '购物车',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/order-confirm',
+    name: 'OrderConfirm',
+    component: () => import('../views/OrderConfirm.vue'),
+    meta: { 
+      title: '确认订单',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/payment',
+    name: 'Payment',
+    component: () => import('../views/Payment.vue'),
+    meta: { 
+      title: '支付',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/orders',
+    name: 'Orders',
+    component: () => import('../views/Orders.vue'),
+    meta: { 
+      title: '我的订单',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/orders/:id',
+    name: 'OrderDetail',
+    component: () => import('../views/OrderDetail.vue'),
+    meta: { 
+      title: '订单详情',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/messages',
+    name: 'Messages',
+    component: () => import('../views/Messages.vue'),
+    meta: { 
+      title: '消息中心',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/health-records',
+    name: 'HealthRecords',
+    component: () => import('../views/HealthRecords.vue'),
+    meta: { 
+      title: '健康档案',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/logistics/:id',
+    name: 'Logistics',
+    component: () => import('../views/Logistics.vue'),
+    meta: { 
+      title: '物流跟踪',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
     path: '/admin',
     component: () => import('../views/admin/AdminLayout.vue'),
     redirect: '/admin/dashboard',
