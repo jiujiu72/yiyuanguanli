@@ -1,3 +1,5 @@
+import { ref, reactive } from 'vue'
+
 export const patientTags = [
   { id: 1, name: '高血压患者', value: 'hypertension', color: '#f56c6c', type: 'danger' },
   { id: 2, name: '糖尿病患者', value: 'diabetes', color: '#e6a23c', type: 'warning' },
@@ -22,15 +24,15 @@ export const reminderTypes = [
   { id: 3, name: '系统通知', value: 'system', icon: 'InfoFilled' }
 ]
 
-export const patientTagAssignments = [
+export const patientTagAssignments = reactive([
   { id: 1, patientName: '张三', tags: ['hypertension', 'chronic'] },
   { id: 2, patientName: '李四', tags: [] },
   { id: 3, patientName: '王小丽', tags: ['pregnant'] },
   { id: 4, patientName: '陈明', tags: [] },
   { id: 5, patientName: '刘小梅', tags: [] }
-]
+])
 
-export const followUpPlans = [
+export const followUpPlans = reactive([
   {
     id: 1,
     patientName: '张三',
@@ -60,9 +62,9 @@ export const followUpPlans = [
     status: 'active',
     createTime: '2024-04-23 11:00:00'
   }
-]
+])
 
-export const reminders = [
+export const reminders = reactive([
   {
     id: 1,
     doctorId: 1,
@@ -97,7 +99,7 @@ export const reminders = [
     isRead: true,
     createTime: '2024-04-26 13:30:00'
   }
-]
+])
 
 export const getTagById = (id) => {
   return patientTags.find(t => t.id === id) || null
