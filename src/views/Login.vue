@@ -114,9 +114,25 @@ const handleLogin = async () => {
           phone: loginForm.username.includes('@') ? '' : loginForm.username
         }
         
+        console.log('调用login函数，参数:', { token, userInfo, role: ROLES.USER })
         login(token, userInfo, ROLES.USER)
+        
+        console.log('登录后localStorage检查:')
+        console.log('  - token:', localStorage.getItem('hospital_token'))
+        console.log('  - userInfo:', localStorage.getItem('hospital_user_info'))
+        console.log('  - role:', localStorage.getItem('hospital_user_role'))
+        
         ElMessage.success('登录成功')
+        
+        console.log('准备跳转到 /dashboard')
         router.push('/dashboard')
+          .then(() => {
+            console.log('路由跳转成功')
+          })
+          .catch((error) => {
+            console.error('路由跳转失败:', error)
+            ElMessage.error('页面跳转失败: ' + (error.message || '未知错误'))
+          })
       }, 1500)
     }
   })
