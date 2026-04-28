@@ -38,7 +38,7 @@ import {
   getMedicineById,
   generateMedicineItemId
 } from '../../utils/prescriptionData'
-import ImageUpload from '../../components/ImageUpload.vue'
+import ImageUpload from '../../../components/ImageUpload.vue'
 
 const router = useRouter()
 
