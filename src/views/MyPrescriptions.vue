@@ -5,14 +5,17 @@ import { ElMessage } from 'element-plus'
 import { 
   ArrowLeft,
   Search,
-  Filter,
   Document,
   View,
   Clock,
   User,
-  Location
+  Location,
+  UserFilled,
+  ArrowRight,
+  CircleCheck,
+  ShoppingCart
 } from '@element-plus/icons-vue'
-import { getUserInfo } from '../utils/auth'
+import { getUserInfo, logout } from '../utils/auth'
 import {
   prescriptions,
   getPrescriptionsByPatientId,
@@ -32,6 +35,17 @@ const searchKeyword = ref('')
 const statusFilter = ref('')
 const currentPage = ref(1)
 const pageSize = ref(10)
+
+const getStatusConfig = (status) => {
+  const configs = {
+    pending_review: { color: '#f59e0b', bgColor: '#fffbeb', text: '待审核' },
+    reviewed: { color: '#3b82f6', bgColor: '#eff6ff', text: '已审核' },
+    dispensed: { color: '#10b981', bgColor: '#ecfdf5', text: '已取药' },
+    cancelled: { color: '#ef4444', bgColor: '#fef2f2', text: '已作废' },
+    expired: { color: '#94a3b8', bgColor: '#f1f5f9', text: '已过期' }
+  }
+  return configs[status] || configs.expired
+}
 
 const allPrescriptions = computed(() => {
   return getPrescriptionsByPatientId(currentUser.value.id || 1)
@@ -95,15 +109,9 @@ const getMedicineSummary = (medicines) => {
   return names.join('、')
 }
 
-const getStatusColor = (status) => {
-  const colorMap = {
-    'pending_review': '#e6a23c',
-    'reviewed': '#409eff',
-    'dispensed': '#67c23a',
-    'cancelled': '#f56c6c',
-    'expired': '#909399'
-  }
-  return colorMap[status] || '#909399'
+const handleLogout = () => {
+  logout()
+  router.push('/login')
 }
 
 onMounted(() => {
@@ -112,411 +120,945 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="my-prescriptions-container">
-    <div class="header">
+  <div class="prescriptions-container">
+    <header class="prescriptions-header">
       <div class="header-left">
-        <el-icon class="back-icon" @click="handleBack">
-          <ArrowLeft />
-        </el-icon>
-        <span class="page-title">我的药方</span>
+        <div class="logo-wrapper">
+          <div class="logo-icon">
+            <el-icon :size="24" color="#ffffff">
+              <CircleCheck />
+            </el-icon>
+          </div>
+          <div class="logo-text">
+            <span class="logo-title">智慧医院</span>
+            <span class="logo-subtitle">便捷就医服务平台</span>
+          </div>
+        </div>
       </div>
       <div class="header-right">
-        <span class="user-name">{{ currentUser.username }}</span>
-      </div>
-    </div>
-
-    <div class="main-content">
-      <el-card class="filter-card">
-        <div class="filter-section">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="搜索处方号、医生姓名、诊断..."
-            prefix-icon="Search"
-            clearable
-            class="search-input"
-            @clear="currentPage = 1"
-            @keyup.enter="currentPage = 1"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-          <el-select
-            v-model="statusFilter"
-            placeholder="状态筛选"
-            clearable
-            class="status-select"
-            @clear="currentPage = 1"
-            @change="currentPage = 1"
-          >
-            <el-option
-              v-for="option in prescriptionStatusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
+        <div class="user-info">
+          <div class="user-avatar">
+            <el-icon :size="20" color="#3b82f6">
+              <User />
+            </el-icon>
+          </div>
+          <span class="user-name">{{ currentUser.username }}</span>
         </div>
-      </el-card>
+        <button class="logout-btn" @click="handleLogout">
+          退出
+        </button>
+      </div>
+    </header>
 
-      <div v-if="filteredPrescriptions.length > 0" class="prescription-list">
-        <div
-          v-for="prescription in paginatedPrescriptions"
-          :key="prescription.id"
-          class="prescription-card"
-          :style="{ borderLeft: `4px solid ${getStatusColor(prescription.status)}` }"
-          @click="viewDetail(prescription)"
-        >
-          <div class="card-header">
-            <div class="prescription-info">
-              <span class="prescription-no">{{ prescription.prescriptionNo }}</span>
-              <el-tag :type="getPrescriptionStatusType(prescription.status)" size="small">
-                {{ getPrescriptionStatusText(prescription.status) }}
-              </el-tag>
-            </div>
-            <div class="create-time">
-              <el-icon color="#909399"><Clock /></el-icon>
-              <span>{{ formatDate(prescription.createTime) }}</span>
-            </div>
+    <main class="prescriptions-main">
+      <div class="page-header-section">
+        <div class="back-wrapper" @click="handleBack">
+          <div class="back-icon-wrapper">
+            <el-icon :size="18" color="#3b82f6">
+              <ArrowLeft />
+            </el-icon>
           </div>
-
-          <el-divider class="card-divider" />
-
-          <div class="card-body">
-            <div class="info-row">
-              <div class="info-item">
-                <el-icon color="#409eff"><User /></el-icon>
-                <span class="info-label">医生：</span>
-                <span class="info-value">{{ prescription.doctorName }}</span>
-              </div>
-              <div class="info-item">
-                <el-icon color="#67c23a"><Location /></el-icon>
-                <span class="info-label">科室：</span>
-                <span class="info-value">{{ prescription.departmentName }}</span>
-              </div>
-            </div>
-
-            <div class="diagnosis-section">
-              <span class="info-label">诊断：</span>
-              <span class="info-value diagnosis-text">{{ prescription.diagnosis }}</span>
-            </div>
-
-            <div class="medicine-section">
-              <div class="medicine-header">
-                <span class="info-label">药品清单：</span>
-                <span class="medicine-count">共 {{ prescription.medicines.length }} 种药品</span>
-              </div>
-              <div class="medicine-summary">
-                <el-icon color="#e6a23c"><Document /></el-icon>
-                <span>{{ getMedicineSummary(prescription.medicines) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card-footer">
-            <div class="total-amount">
-              <span class="amount-label">处方金额：</span>
-              <span class="amount-value">¥{{ prescription.totalAmount.toFixed(2) }}</span>
-            </div>
-            <el-button type="primary" link @click.stop="viewDetail(prescription)">
-              <el-icon><View /></el-icon>
-              查看详情
-            </el-button>
-          </div>
+          <span class="back-text">返回首页</span>
+        </div>
+        <div class="page-title-wrapper">
+          <h1 class="page-title">我的药方</h1>
+          <p class="page-desc">查看医生为您开具的所有电子处方</p>
         </div>
       </div>
 
-      <div class="pagination-section" v-if="totalCount > pageSize">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50]"
-          :total="totalCount"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-        />
-      </div>
+      <section class="filter-section">
+        <div class="filter-card">
+          <div class="filter-content">
+            <div class="search-wrapper">
+              <el-icon :size="18" color="#94a3b8" class="search-icon">
+                <Search />
+              </el-icon>
+              <input
+                v-model="searchKeyword"
+                placeholder="搜索处方号、医生姓名、诊断..."
+                class="search-input"
+                @keyup.enter="currentPage = 1"
+              />
+            </div>
+            <select
+              v-model="statusFilter"
+              class="status-select"
+              @change="currentPage = 1"
+            >
+              <option value="">全部状态</option>
+              <option
+                v-for="option in prescriptionStatusOptions"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </section>
 
-      <div v-if="filteredPrescriptions.length === 0" class="empty-section">
-        <el-empty description="暂无药方记录">
-          <template #description>
-            <p>您还没有收到医生开具的电子处方</p>
-            <p style="margin-top: 8px; color: #909399; font-size: 13px">
-              就诊后医生会为您开具电子处方，您可以在此查看
-            </p>
-          </template>
-          <el-button type="primary" @click="goToPharmacy">
-            <el-icon><Document /></el-icon>
+      <section v-if="filteredPrescriptions.length > 0" class="prescriptions-list-section">
+        <div class="list-header">
+          <span class="list-title">处方列表</span>
+          <span class="list-count">共 {{ filteredPrescriptions.length }} 条记录</span>
+        </div>
+        
+        <div class="prescriptions-grid">
+          <div
+            v-for="prescription in paginatedPrescriptions"
+            :key="prescription.id"
+            class="prescription-card"
+            @click="viewDetail(prescription)"
+          >
+            <div class="card-top" :style="{ borderLeftColor: getStatusConfig(prescription.status).color }">
+              <div class="prescription-header">
+                <div class="prescription-left">
+                  <div class="prescription-no-wrapper">
+                    <el-icon :size="16" color="#3b82f6" class="prescription-icon">
+                      <Document />
+                    </el-icon>
+                    <span class="prescription-no">{{ prescription.prescriptionNo }}</span>
+                  </div>
+                  <div 
+                    class="status-tag"
+                    :style="{ 
+                      backgroundColor: getStatusConfig(prescription.status).bgColor,
+                      color: getStatusConfig(prescription.status).color 
+                    }"
+                  >
+                    {{ getStatusConfig(prescription.status).text }}
+                  </div>
+                </div>
+                <div class="create-time">
+                  <el-icon :size="14" color="#94a3b8">
+                    <Clock />
+                  </el-icon>
+                  <span>{{ formatDate(prescription.createTime) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="info-row">
+                <div class="info-item">
+                  <div class="info-icon-wrapper" style="background: #eff6ff;">
+                    <el-icon :size="14" color="#3b82f6">
+                      <UserFilled />
+                    </el-icon>
+                  </div>
+                  <div class="info-content">
+                    <span class="info-label">医生</span>
+                    <span class="info-value">{{ prescription.doctorName }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-icon-wrapper" style="background: #ecfdf5;">
+                    <el-icon :size="14" color="#10b981">
+                      <Location />
+                    </el-icon>
+                  </div>
+                  <div class="info-content">
+                    <span class="info-label">科室</span>
+                    <span class="info-value">{{ prescription.departmentName }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="diagnosis-section">
+                <span class="diagnosis-label">诊断</span>
+                <span class="diagnosis-text">{{ prescription.diagnosis }}</span>
+              </div>
+
+              <div class="medicine-section">
+                <div class="medicine-header-row">
+                  <span class="medicine-label">药品清单</span>
+                  <span class="medicine-count">{{ prescription.medicines.length }} 种药品</span>
+                </div>
+                <div class="medicine-summary-row">
+                  <div class="medicine-summary">
+                    <el-icon :size="14" color="#f59e0b">
+                      <Document />
+                    </el-icon>
+                    <span class="summary-text">{{ getMedicineSummary(prescription.medicines) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="amount-wrapper">
+                <span class="amount-label">处方金额</span>
+                <span class="amount-value">¥{{ prescription.totalAmount.toFixed(2) }}</span>
+              </div>
+              <div class="detail-link">
+                <span>查看详情</span>
+                <el-icon :size="14" color="#3b82f6">
+                  <ArrowRight />
+                </el-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="totalCount > pageSize" class="pagination-wrapper">
+          <div class="pagination-info">
+            显示第 <span class="highlight">{{ (currentPage - 1) * pageSize + 1 }}</span> - 
+            <span class="highlight">{{ Math.min(currentPage * pageSize, totalCount) }}</span> 条，
+            共 <span class="highlight">{{ totalCount }}</span> 条记录
+          </div>
+          <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 50]"
+            :total="totalCount"
+            layout="prev, pager, next"
+            background
+            small
+          />
+        </div>
+      </section>
+
+      <section v-else class="empty-section">
+        <div class="empty-card">
+          <div class="empty-icon-wrapper">
+            <el-icon :size="64" color="#cbd5e1">
+              <Document />
+            </el-icon>
+          </div>
+          <h3 class="empty-title">暂无药方记录</h3>
+          <p class="empty-desc">您还没有收到医生开具的电子处方</p>
+          <p class="empty-hint">就诊后医生会为您开具电子处方，您可以在此查看</p>
+          <button class="empty-btn" @click="goToPharmacy">
+            <el-icon :size="16">
+              <ShoppingCart />
+            </el-icon>
             前往在线药房
-          </el-button>
-        </el-empty>
-      </div>
-    </div>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="prescriptions-footer">
+      <p class="footer-text">© 2026 智慧医院管理系统 - 为您的健康保驾护航</p>
+    </footer>
   </div>
 </template>
 
 <style scoped>
-.my-prescriptions-container {
+.prescriptions-container {
   width: 100vw;
-  height: 100vh;
-  background: #f5f7fa;
+  min-height: 100vh;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
 }
 
-.header {
-  height: 60px;
+.prescriptions-header {
+  height: 72px;
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .header-left {
   display: flex;
   align-items: center;
+}
+
+.logo-wrapper {
+  display: flex;
+  align-items: center;
   gap: 16px;
 }
 
-.back-icon {
+.logo-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logo-title {
   font-size: 20px;
-  color: #606266;
-  cursor: pointer;
-  transition: color 0.3s;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 0.5px;
 }
 
-.back-icon:hover {
-  color: #409eff;
+.logo-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
 }
 
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #f8fafc;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.user-info:hover {
+  background: #f1f5f9;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eff6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .user-name {
   font-size: 14px;
-  color: #606266;
+  font-weight: 500;
+  color: #334155;
 }
 
-.main-content {
+.logout-btn {
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  color: #ef4444;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.prescriptions-main {
   flex: 1;
-  padding: 24px;
-  overflow-y: auto;
-  max-width: 900px;
+  padding: 32px;
+  max-width: 1200px;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
 }
 
-.filter-card {
-  margin-bottom: 24px;
+.page-header-section {
+  margin-bottom: 32px;
+}
+
+.back-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: all 0.2s ease;
+}
+
+.back-wrapper:hover {
+  opacity: 0.8;
+}
+
+.back-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #eff6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-text {
+  font-size: 14px;
+  color: #3b82f6;
+  font-weight: 500;
+}
+
+.page-title-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.page-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
 }
 
 .filter-section {
+  margin-bottom: 32px;
+}
+
+.filter-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.filter-content {
   display: flex;
   gap: 16px;
+  align-items: center;
+}
+
+.search-wrapper {
+  flex: 1;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.search-wrapper:focus-within {
+  border-color: #3b82f6;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  margin-right: 10px;
 }
 
 .search-input {
   flex: 1;
-  max-width: 400px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1e293b;
+  outline: none;
+  padding: 0;
+}
+
+.search-input::placeholder {
+  color: #94a3b8;
 }
 
 .status-select {
-  width: 150px;
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 14px;
+  color: #1e293b;
+  cursor: pointer;
+  outline: none;
+  min-width: 140px;
+  transition: all 0.2s ease;
 }
 
-.prescription-list {
+.status-select:focus {
+  border-color: #3b82f6;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.prescriptions-list-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.list-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.list-count {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.prescriptions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
 .prescription-card {
   background: #ffffff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  overflow: hidden;
   cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #ebeef5;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
 }
 
 .prescription-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+  border-color: #e2e8f0;
 }
 
-.card-header {
+.card-top {
+  padding: 20px 24px;
+  border-left: 4px solid #3b82f6;
+  background: #fafafa;
+}
+
+.prescription-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 16px;
 }
 
-.prescription-info {
+.prescription-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prescription-no-wrapper {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+}
+
+.prescription-icon {
+  flex-shrink: 0;
 }
 
 .prescription-no {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
-  color: #409eff;
+  color: #1e293b;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
 }
 
 .create-time {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  color: #909399;
-}
-
-.card-divider {
-  margin: 16px 0;
+  font-size: 12px;
+  color: #94a3b8;
+  flex-shrink: 0;
 }
 
 .card-body {
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  flex: 1;
 }
 
 .info-row {
-  display: flex;
-  gap: 32px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
 }
 
 .info-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
+}
+
+.info-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .info-label {
-  font-size: 14px;
-  color: #909399;
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 .info-value {
   font-size: 14px;
   font-weight: 500;
-  color: #303133;
+  color: #1e293b;
 }
 
 .diagnosis-section {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 6px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.diagnosis-label {
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 .diagnosis-text {
-  flex: 1;
+  font-size: 14px;
+  color: #1e293b;
+  line-height: 1.6;
 }
 
 .medicine-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
-  background: #fafafa;
-  border-radius: 8px;
 }
 
-.medicine-header {
+.medicine-header-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+}
+
+.medicine-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
 }
 
 .medicine-count {
   font-size: 12px;
-  color: #909399;
+  color: #94a3b8;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.medicine-summary-row {
+  padding: 12px;
+  background: #fffbeb;
+  border-radius: 10px;
+  border: 1px solid #fef3c7;
 }
 
 .medicine-summary {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.summary-text {
   font-size: 13px;
-  color: #606266;
+  color: #92400e;
+  line-height: 1.5;
 }
 
 .card-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 16px;
-  margin-top: 16px;
-  border-top: 1px solid #ebeef5;
+  padding: 16px 24px;
+  border-top: 1px solid #f1f5f9;
+  background: #fafafa;
 }
 
-.total-amount {
+.amount-wrapper {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
 }
 
 .amount-label {
-  font-size: 14px;
-  color: #909399;
+  font-size: 13px;
+  color: #94a3b8;
 }
 
 .amount-value {
   font-size: 20px;
   font-weight: 700;
-  color: #f56c6c;
+  color: #ef4444;
 }
 
-.pagination-section {
+.detail-link {
   display: flex;
-  justify-content: center;
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #ebeef5;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #3b82f6;
+  font-weight: 500;
+}
+
+.pagination-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 16px;
+  margin-top: 8px;
+}
+
+.pagination-info {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.pagination-info .highlight {
+  font-weight: 600;
+  color: #3b82f6;
 }
 
 .empty-section {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 300px;
+  padding: 40px 0;
+}
+
+.empty-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 48px 32px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  max-width: 400px;
+  width: 100%;
+}
+
+.empty-icon-wrapper {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 12px 0;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 8px 0;
+}
+
+.empty-hint {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 0 0 24px 0;
+}
+
+.empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.empty-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+}
+
+.prescriptions-footer {
+  padding: 24px;
+  text-align: center;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+@media (max-width: 992px) {
+  .prescriptions-main {
+    padding: 24px 20px;
+  }
+
+  .prescriptions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-content {
+    flex-direction: column;
+  }
+
+  .search-wrapper {
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .status-select {
+    width: 100%;
+    min-width: auto;
+  }
 }
 
 @media (max-width: 768px) {
-  .main-content {
+  .prescriptions-header {
+    height: auto;
+    padding: 16px 20px;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header-left {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .logo-title {
+    font-size: 18px;
+  }
+
+  .prescriptions-main {
+    padding: 20px 16px;
+  }
+
+  .page-title {
+    font-size: 22px;
+  }
+
+  .page-desc {
+    font-size: 13px;
+  }
+
+  .filter-card {
     padding: 16px;
   }
 
-  .header {
-    padding: 0 16px;
+  .card-top {
+    padding: 16px;
   }
 
-  .filter-section {
-    flex-direction: column;
+  .card-body {
+    padding: 16px;
   }
 
-  .search-input,
-  .status-select {
-    max-width: 100%;
-    width: 100%;
-  }
-
-  .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .card-footer {
+    padding: 14px 16px;
   }
 
   .info-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .prescription-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .create-time {
+    align-self: flex-start;
+  }
+
+  .pagination-wrapper {
     flex-direction: column;
     gap: 12px;
+  }
+
+  .empty-card {
+    padding: 32px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-right {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .user-info {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .logout-btn {
+    width: 100%;
   }
 
   .card-footer {
@@ -524,13 +1066,12 @@ onMounted(() => {
     gap: 12px;
   }
 
-  .card-footer .el-button {
+  .detail-link {
     width: 100%;
-  }
-
-  .pagination-section {
-    padding-top: 16px;
-    margin-top: 16px;
+    justify-content: center;
+    padding: 10px;
+    background: #eff6ff;
+    border-radius: 10px;
   }
 }
 </style>

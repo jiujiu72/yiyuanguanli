@@ -8,7 +8,9 @@ import {
   DocumentChecked,
   ArrowLeft,
   Search,
-  Filter
+  Filter,
+  ArrowRight,
+  Close
 } from '@element-plus/icons-vue'
 import { getUserInfo } from '../utils/auth'
 import {
@@ -101,9 +103,15 @@ const goToAppointment = () => {
   router.push('/examination-appointment')
 }
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return ''
-  return dateStr
+const getStatusConfig = (status) => {
+  const configs = {
+    waiting: { color: '#f59e0b', bgColor: '#fffbeb', text: '等候中' },
+    in_progress: { color: '#3b82f6', bgColor: '#eff6ff', text: '检查中' },
+    completed: { color: '#10b981', bgColor: '#ecfdf5', text: '已完成' },
+    cancelled: { color: '#94a3b8', bgColor: '#f1f5f9', text: '已取消' },
+    missed: { color: '#ef4444', bgColor: '#fef2f2', text: '已过号' }
+  }
+  return configs[status] || { color: '#94a3b8', bgColor: '#f1f5f9', text: '未知' }
 }
 
 onMounted(() => {
@@ -112,119 +120,135 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="my-queues-container">
-    <div class="header">
+  <div class="queues-container">
+    <header class="queues-header">
       <div class="header-left">
-        <el-icon class="back-icon" @click="handleBack">
-          <ArrowLeft />
-        </el-icon>
-        <span class="page-title">我的排队记录</span>
+        <button class="back-btn" @click="handleBack">
+          <el-icon :size="20">
+            <ArrowLeft />
+          </el-icon>
+        </button>
+        <div class="header-title">
+          <h1 class="page-title">我的排队记录</h1>
+          <p class="page-subtitle">查看您的所有检查预约记录</p>
+        </div>
       </div>
-      <div class="header-right">
-        <el-button type="primary" @click="goToAppointment">
-          <el-icon><DocumentChecked /></el-icon>
-          预约检查
-        </el-button>
-      </div>
-    </div>
+      <button class="appointment-btn" @click="goToAppointment">
+        <span>预约检查</span>
+        <el-icon><ArrowRight /></el-icon>
+      </button>
+    </header>
 
-    <div class="main-content">
-      <el-card class="filter-card">
-        <div class="filter-section">
-          <el-input
+    <main class="queues-main">
+      <div class="filter-card">
+        <div class="search-wrapper">
+          <el-icon class="search-icon"><Search /></el-icon>
+          <input
             v-model="searchKeyword"
             placeholder="搜索排队号、检查项目..."
-            prefix-icon="Search"
-            clearable
-            class="search-input"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-          <el-select
-            v-model="statusFilter"
-            placeholder="状态筛选"
-            clearable
-            class="status-select"
-          >
-            <el-option
-              v-for="option in queueStatusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
+            class="search-input-field"
+          />
         </div>
-      </el-card>
+        <el-select
+          v-model="statusFilter"
+          placeholder="状态筛选"
+          clearable
+          class="filter-select"
+        >
+          <el-option
+            v-for="option in queueStatusOptions"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
+      </div>
 
       <div v-if="activeRecords.length > 0" class="active-section">
         <div class="section-header">
-          <div class="section-title">
-            <el-tag type="warning" effect="light">正在等待</el-tag>
-            <span class="title-text">当前进行中的检查</span>
+          <div class="section-left">
+            <span class="section-dot" style="background: #f59e0b;"></span>
+            <span class="section-title">当前进行中</span>
+            <span class="section-badge" style="background: #fffbeb; color: #f59e0b;">
+              {{ activeRecords.length }} 条
+            </span>
           </div>
-          <span class="record-count">{{ activeRecords.length }} 条记录</span>
         </div>
         
-        <div class="record-list">
+        <div class="active-list">
           <div
             v-for="record in activeRecords"
             :key="record.id"
-            class="record-card active-card"
-            @click="viewDetail(record)"
+            class="active-card"
+            :style="{ borderLeft: `4px solid ${getStatusConfig(record.status).color}` }"
           >
-            <div class="record-header">
-              <div class="queue-info">
-                <span class="queue-no">{{ record.queueNo }}</span>
-                <el-tag :type="getQueueStatusType(record.status)" size="small" effect="dark">
-                  {{ getQueueStatusText(record.status) }}
-                </el-tag>
+            <div class="card-header">
+              <div class="card-left">
+                <span class="queue-number">{{ record.queueNo }}</span>
+                <span 
+                  class="status-badge" 
+                  :style="{ 
+                    backgroundColor: getStatusConfig(record.status).bgColor,
+                    color: getStatusConfig(record.status).color
+                  }"
+                >
+                  {{ getStatusConfig(record.status).text }}
+                </span>
               </div>
-              <div class="wait-info">
-                <span class="wait-count">前方 {{ record.waitingCount }} 人</span>
+              <div class="card-right">
+                <span class="wait-info">
+                  <span class="wait-label">前方</span>
+                  <span class="wait-value">{{ record.waitingCount }}</span>
+                  <span class="wait-label">人</span>
+                </span>
                 <span class="wait-time">预计等待约 {{ record.estimatedWaitTime }} 分钟</span>
               </div>
             </div>
-            
-            <el-divider class="record-divider" />
-            
-            <div class="record-body">
-              <div class="info-item">
-                <el-icon class="info-icon" color="#409eff"><DocumentChecked /></el-icon>
-                <div class="info-content">
-                  <div class="info-label">检查项目</div>
-                  <div class="info-value">{{ record.examinationName }}</div>
+
+            <div class="card-divider"></div>
+
+            <div class="card-content">
+              <div class="content-item">
+                <div class="content-icon" style="background: #eff6ff;">
+                  <el-icon :size="16" color="#3b82f6"><DocumentChecked /></el-icon>
+                </div>
+                <div class="content-info">
+                  <span class="content-label">检查项目</span>
+                  <span class="content-value">{{ record.examinationName }}</span>
                 </div>
               </div>
-              <div class="info-item">
-                <el-icon class="info-icon" color="#67c23a"><Location /></el-icon>
-                <div class="info-content">
-                  <div class="info-label">检查室</div>
-                  <div class="info-value">{{ record.roomNo }}</div>
+              <div class="content-item">
+                <div class="content-icon" style="background: #ecfdf5;">
+                  <el-icon :size="16" color="#10b981"><Location /></el-icon>
+                </div>
+                <div class="content-info">
+                  <span class="content-label">检查室</span>
+                  <span class="content-value">{{ record.roomNo }}</span>
                 </div>
               </div>
-              <div class="info-item">
-                <el-icon class="info-icon" color="#e6a23c"><Clock /></el-icon>
-                <div class="info-content">
-                  <div class="info-label">预约时间</div>
-                  <div class="info-value">{{ formatDate(record.appointmentDate) }} {{ record.appointmentTime }}</div>
+              <div class="content-item">
+                <div class="content-icon" style="background: #fffbeb;">
+                  <el-icon :size="16" color="#f59e0b"><Clock /></el-icon>
+                </div>
+                <div class="content-info">
+                  <span class="content-label">预约时间</span>
+                  <span class="content-value">{{ record.appointmentDate }} {{ record.appointmentTime }}</span>
                 </div>
               </div>
             </div>
-            
-            <div class="record-actions">
-              <el-button type="primary" size="small" @click.stop="viewDetail(record)">
+
+            <div class="card-actions">
+              <button class="action-btn primary" @click="viewDetail(record)">
                 查看详情
-              </el-button>
-              <el-button 
+              </button>
+              <button 
                 v-if="record.status === 'waiting'"
-                type="danger" 
-                size="small" 
-                @click.stop="cancelQueue(record)"
+                class="action-btn danger" 
+                @click="cancelQueue(record)"
               >
+                <el-icon><Close /></el-icon>
                 取消排队
-              </el-button>
+              </button>
             </div>
           </div>
         </div>
@@ -232,75 +256,83 @@ onMounted(() => {
 
       <div v-if="historyRecords.length > 0" class="history-section">
         <div class="section-header">
-          <div class="section-title">
-            <el-tag type="info" effect="light">历史记录</el-tag>
-            <span class="title-text">历史排队记录</span>
+          <div class="section-left">
+            <span class="section-dot" style="background: #64748b;"></span>
+            <span class="section-title">历史记录</span>
+            <span class="section-badge" style="background: #f1f5f9; color: #64748b;">
+              {{ historyRecords.length }} 条
+            </span>
           </div>
-          <span class="record-count">{{ historyRecords.length }} 条记录</span>
         </div>
         
-        <el-table :data="historyRecords" style="width: 100%" class="history-table">
-          <el-table-column prop="queueNo" label="排队号" width="140">
-            <template #default="scope">
-              <span class="table-queue-no">{{ scope.row.queueNo }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="examinationName" label="检查项目" min-width="120" />
-          <el-table-column prop="roomNo" label="检查室" width="120" />
-          <el-table-column label="预约时间" min-width="180">
-            <template #default="scope">
-              <div class="time-cell">
-                <div>{{ formatDate(scope.row.appointmentDate) }}</div>
-                <div class="time-slot">{{ scope.row.appointmentTime }}</div>
+        <div class="history-list">
+          <div
+            v-for="record in historyRecords"
+            :key="record.id"
+            class="history-card"
+            @click="viewDetail(record)"
+          >
+            <div class="history-left">
+              <span class="history-queue-no">{{ record.queueNo }}</span>
+              <div class="history-info">
+                <span class="history-name">{{ record.examinationName }}</span>
+                <span class="history-time">{{ record.appointmentDate }} {{ record.appointmentTime }}</span>
               </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100">
-            <template #default="scope">
-              <el-tag :type="getQueueStatusType(scope.row.status)" size="small">
-                {{ getQueueStatusText(scope.row.status) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="120" fixed="right">
-            <template #default="scope">
-              <el-button type="primary" link @click="viewDetail(scope.row)">
-                查看详情
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+            </div>
+            <div class="history-right">
+              <span 
+                class="status-badge small" 
+                :style="{ 
+                  backgroundColor: getStatusConfig(record.status).bgColor,
+                  color: getStatusConfig(record.status).color
+                }"
+              >
+                {{ getStatusConfig(record.status).text }}
+              </span>
+              <el-icon :size="16" color="#cbd5e1"><ArrowRight /></el-icon>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div v-if="filteredRecords.length === 0" class="empty-section">
-        <el-empty description="暂无排队记录">
-          <el-button type="primary" @click="goToAppointment">
-            <el-icon><DocumentChecked /></el-icon>
-            立即预约
-          </el-button>
-        </el-empty>
+      <div v-if="filteredRecords.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <el-icon :size="48" color="#cbd5e1">
+            <DocumentChecked />
+          </el-icon>
+        </div>
+        <h3 class="empty-title">暂无排队记录</h3>
+        <p class="empty-desc">您可以预约检查项目，开始便捷的线上排队服务</p>
+        <button class="empty-btn" @click="goToAppointment">
+          <span>立即预约</span>
+          <el-icon><ArrowRight /></el-icon>
+        </button>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.my-queues-container {
+.queues-container {
   width: 100vw;
-  height: 100vh;
-  background: #f5f7fa;
+  min-height: 100vh;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
 }
 
-.header {
-  height: 60px;
+/* ===== Header ===== */
+.queues-header {
+  height: 72px;
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .header-left {
@@ -309,263 +341,515 @@ onMounted(() => {
   gap: 16px;
 }
 
-.back-icon {
-  font-size: 20px;
-  color: #606266;
+.back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: color 0.3s;
+  color: #64748b;
+  transition: all 0.2s ease;
 }
 
-.back-icon:hover {
-  color: #409eff;
+.back-btn:hover {
+  background: #eff6ff;
+  color: #3b82f6;
+}
+
+.header-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .page-title {
   font-size: 18px;
   font-weight: 600;
-  color: #303133;
+  color: #1e293b;
+  margin: 0;
 }
 
-.main-content {
+.page-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.appointment-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.appointment-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+}
+
+/* ===== Main ===== */
+.queues-main {
   flex: 1;
   padding: 24px;
-  overflow-y: auto;
-  max-width: 1200px;
+  max-width: 800px;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
 }
 
+/* ===== Filter ===== */
 .filter-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
-.filter-section {
-  display: flex;
-  gap: 16px;
-}
-
-.search-input {
+.search-wrapper {
   flex: 1;
-  max-width: 400px;
+  display: flex;
+  align-items: center;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 0 14px;
+  transition: all 0.2s ease;
 }
 
-.status-select {
-  width: 150px;
+.search-wrapper:focus-within {
+  background: #eff6ff;
 }
 
+.search-icon {
+  color: #94a3b8;
+}
+
+.search-input-field {
+  flex: 1;
+  padding: 12px 12px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1e293b;
+  outline: none;
+}
+
+.search-input-field::placeholder {
+  color: #94a3b8;
+}
+
+.filter-select {
+  width: 140px;
+}
+
+:deep(.filter-select .el-input__wrapper) {
+  padding: 8px 16px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #f1f5f9 inset;
+  background: #f8fafc;
+}
+
+:deep(.filter-select:hover .el-input__wrapper) {
+  box-shadow: 0 0 0 1px #e2e8f0 inset;
+}
+
+/* ===== Sections ===== */
 .active-section,
 .history-section {
   margin-bottom: 24px;
 }
 
 .section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   margin-bottom: 16px;
 }
 
-.section-title {
+.section-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.title-text {
-  font-size: 16px;
+.section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.section-title {
+  font-size: 15px;
   font-weight: 600;
-  color: #303133;
+  color: #1e293b;
 }
 
-.record-count {
-  font-size: 13px;
-  color: #909399;
+.section-badge {
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.record-list {
+/* ===== Active Cards ===== */
+.active-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.record-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #ebeef5;
-}
-
-.record-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-}
-
 .active-card {
-  border-left: 4px solid #e6a23c;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
 }
 
-.record-header {
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.queue-info {
+.card-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.queue-no {
-  font-size: 20px;
+.queue-number {
+  font-size: 22px;
   font-weight: 700;
-  color: #409eff;
+  color: #1e293b;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.status-badge.small {
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .wait-info {
   display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.wait-count,
-.wait-time {
-  font-size: 14px;
-  color: #606266;
-}
-
-.wait-count {
-  font-weight: 600;
-  color: #e6a23c;
-}
-
-.record-divider {
-  margin: 16px 0;
-}
-
-.record-body {
-  display: flex;
-  gap: 32px;
-  flex-wrap: wrap;
-}
-
-.info-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 180px;
-}
-
-.info-icon {
-  font-size: 18px;
-  margin-top: 2px;
-}
-
-.info-content {
-  display: flex;
-  flex-direction: column;
+  align-items: baseline;
   gap: 4px;
 }
 
-.info-label {
+.wait-label {
   font-size: 12px;
-  color: #909399;
+  color: #94a3b8;
 }
 
-.info-value {
+.wait-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.wait-time {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.card-divider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 16px 0;
+}
+
+.card-content {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.content-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.content-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.content-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.content-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.content-value {
   font-size: 14px;
   font-weight: 500;
-  color: #303133;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.record-actions {
+.card-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid #f1f5f9;
 }
 
-.history-table {
+.action-btn {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn.primary {
+  background: #eff6ff;
+  color: #3b82f6;
+}
+
+.action-btn.primary:hover {
+  background: #dbeafe;
+}
+
+.action-btn.danger {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+.action-btn.danger:hover {
+  background: #fecaca;
+}
+
+/* ===== History Cards ===== */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-card {
   background: #ffffff;
   border-radius: 12px;
-  overflow: hidden;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.table-queue-no {
+.history-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.history-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.history-queue-no {
+  font-size: 16px;
   font-weight: 600;
-  color: #409eff;
+  color: #3b82f6;
+  min-width: 80px;
 }
 
-.time-cell {
+.history-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.time-slot {
+.history-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.history-time {
   font-size: 12px;
-  color: #909399;
+  color: #94a3b8;
 }
 
-.empty-section {
+.history-right {
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 300px;
+  gap: 12px;
 }
 
+/* ===== Empty State ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 24px 0;
+  text-align: center;
+}
+
+.empty-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.empty-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+}
+
+/* ===== Responsive ===== */
 @media (max-width: 768px) {
-  .main-content {
-    padding: 16px;
-  }
-
-  .header {
-    padding: 0 16px;
-  }
-
-  .filter-section {
+  .queues-header {
+    padding: 16px 20px;
+    height: auto;
     flex-direction: column;
+    gap: 16px;
   }
 
-  .search-input,
-  .status-select {
-    max-width: 100%;
+  .header-left {
     width: 100%;
   }
 
-  .record-header {
+  .appointment-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .queues-main {
+    padding: 16px;
+  }
+
+  .filter-card {
+    flex-direction: column;
+  }
+
+  .filter-select {
+    width: 100%;
+  }
+
+  .card-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
 
-  .wait-info {
+  .card-right {
+    align-items: flex-start;
+  }
+
+  .card-content {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card-actions {
+    flex-direction: column;
+  }
+
+  .action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .history-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .history-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .history-left {
+    width: 100%;
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
   }
 
-  .record-body {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .info-item {
+  .history-queue-no {
     min-width: auto;
-  }
-
-  .record-actions {
-    flex-direction: column;
-  }
-
-  .record-actions .el-button {
-    width: 100%;
   }
 }
 </style>
