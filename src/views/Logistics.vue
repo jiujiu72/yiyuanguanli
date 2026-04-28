@@ -7,7 +7,6 @@ import {
   ShoppingCart,
   Document,
   Bell,
-  Truck,
   Location,
   Phone,
   ArrowLeft
@@ -129,7 +128,7 @@ onMounted(() => {
           <div class="status-content">
             <div class="status-icon">
               <el-icon :size="48" color="#409eff">
-                <Truck />
+                <ShoppingCart />
               </el-icon>
             </div>
             <div class="status-info">
@@ -147,7 +146,7 @@ onMounted(() => {
         <el-card class="info-card">
           <template #header>
             <div class="card-header">
-              <el-icon><Truck /></el-icon>
+              <el-icon><ShoppingCart /></el-icon>
               <span>物流信息</span>
             </div>
           </template>

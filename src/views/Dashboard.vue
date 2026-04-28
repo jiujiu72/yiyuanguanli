@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound, ShoppingCart, Bell, DocumentChecked, Truck, Wallet } from '@element-plus/icons-vue'
+import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound, ShoppingCart, Bell, DocumentChecked } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
 
 const router = useRouter()

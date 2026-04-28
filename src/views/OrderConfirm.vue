@@ -6,7 +6,6 @@ import {
   Location,
   Phone,
   User,
-  Truck,
   Plus,
   Minus,
   HomeFilled,
@@ -43,7 +42,7 @@ const addressForm = reactive({
 const deliveryMethod = ref('express')
 
 const deliveryMethods = [
-  { value: 'express', label: '快递配送', fee: 10, freeThreshold: 99, icon: Truck },
+  { value: 'express', label: '快递配送', fee: 10, freeThreshold: 99, icon: ShoppingCart },
   { value: 'pickup', label: '到店自取', fee: 0, icon: Location }
 ]
 
@@ -281,7 +280,7 @@ onMounted(() => {
       <el-card class="section-card">
         <template #header>
           <div class="card-header">
-            <el-icon><Truck /></el-icon>
+            <el-icon><ShoppingCart /></el-icon>
             <span>配送方式</span>
           </div>
         </template>

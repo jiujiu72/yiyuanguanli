@@ -116,16 +116,16 @@ export const messageTypeIcons = {
   appointment_cancellation: 'Calendar',
   appointment_completion: 'Calendar',
   appointment_reminder: 'Bell',
-  payment_success: 'Money',
-  payment_failed: 'Money',
-  order_shipped: 'Truck',
-  order_delivered: 'Checked',
-  order_cancelled: 'Close',
+  payment_success: 'Wallet',
+  payment_failed: 'Wallet',
+  order_shipped: 'ShoppingCart',
+  order_delivered: 'Check',
+  order_cancelled: 'CircleCheck',
   consultation_reply: 'ChatDotRound',
   consultation_completed: 'ChatDotRound',
   examination_ready: 'Document',
   prescription_issued: 'Document',
-  refund_completed: 'Money',
+  refund_completed: 'Wallet',
   system_notice: 'InfoFilled'
 }
 

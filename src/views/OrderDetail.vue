@@ -6,7 +6,6 @@ import {
   HomeFilled,
   ShoppingCart,
   Bell,
-  Truck,
   Location,
   Phone,
   User,
@@ -217,7 +216,7 @@ onMounted(() => {
                 size="large"
                 @click="handleViewLogistics"
               >
-                <el-icon><Truck /></el-icon>
+                <el-icon><ShoppingCart /></el-icon>
                 查看物流
               </el-button>
               <el-button
@@ -280,7 +279,7 @@ onMounted(() => {
         <el-card v-if="logistics" class="logistics-card">
           <template #header>
             <div class="card-header">
-              <el-icon><Truck /></el-icon>
+              <el-icon><ShoppingCart /></el-icon>
               <span>物流信息</span>
               <el-button type="primary" link size="small" @click="handleViewLogistics">
                 查看详情
