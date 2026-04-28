@@ -35,7 +35,9 @@ import {
 import {
   consultations,
   getConsultationsByDoctor,
-  getMessagesByConsultation
+  getMessagesByConsultation,
+  getConsultationStatusText,
+  getConsultationStatusType
 } from '../../../utils/consultationData'
 import {
   patientTags,
