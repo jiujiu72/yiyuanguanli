@@ -8,6 +8,7 @@ import {
   Phone, 
   Document,
   User,
+  UserFilled,
   Clock,
   Search,
   Refresh,
