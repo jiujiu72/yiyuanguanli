@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound } from '@element-plus/icons-vue'
+import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound, ShoppingCart, Bell, DocumentChecked, Truck, Wallet } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
 
 const router = useRouter()
@@ -61,6 +61,22 @@ const handleGoAiConsultation = () => {
 const handleGoAiHistory = () => {
   router.push('/ai-history')
 }
+
+const handleGoPharmacy = () => {
+  router.push('/pharmacy')
+}
+
+const handleGoOrders = () => {
+  router.push('/orders')
+}
+
+const handleGoMessages = () => {
+  router.push('/messages')
+}
+
+const handleGoHealthRecords = () => {
+  router.push('/health-records')
+}
 </script>
 
 <template>
@@ -77,17 +93,25 @@ const handleGoAiHistory = () => {
           <el-icon><Calendar /></el-icon>
           在线挂号
         </el-button>
+        <el-button type="primary" @click="handleGoPharmacy" class="pharmacy-btn">
+          <el-icon><ShoppingCart /></el-icon>
+          在线药房
+        </el-button>
         <el-button type="success" @click="handleGoAiConsultation" class="ai-btn">
           <el-icon><ChatDotRound /></el-icon>
           AI问诊
         </el-button>
-        <el-button type="primary" link @click="handleGoMyAppointments">
-          <el-icon><Clock /></el-icon>
-          我的挂号
+        <el-button type="primary" link @click="handleGoOrders">
+          <el-icon><Document /></el-icon>
+          我的订单
         </el-button>
-        <el-button type="primary" link @click="handleGoAiHistory">
-          <el-icon><ChatDotRound /></el-icon>
-          问诊记录
+        <el-button type="primary" link @click="handleGoHealthRecords">
+          <el-icon><DocumentChecked /></el-icon>
+          健康档案
+        </el-button>
+        <el-button type="primary" link @click="handleGoMessages">
+          <el-icon><Bell /></el-icon>
+          消息中心
         </el-button>
         <span class="user-name">{{ currentUser.username }}</span>
         <el-button type="primary" link @click="handleLogout">退出登录</el-button>
@@ -125,6 +149,28 @@ const handleGoAiHistory = () => {
               <div class="stat-label">在线服务</div>
             </div>
           </div>
+        </div>
+      </el-card>
+      
+      <el-card class="pharmacy-banner-card">
+        <div class="pharmacy-banner-content">
+          <div class="pharmacy-icon-wrapper">
+            <el-icon :size="48" color="#ffffff"><ShoppingCart /></el-icon>
+          </div>
+          <div class="pharmacy-info">
+            <h3 class="pharmacy-title">在线药房，送药到家</h3>
+            <p class="pharmacy-desc">浏览药品分类，添加购物车，在线支付后配送到家，让您足不出户享受便捷医疗服务</p>
+            <div class="pharmacy-features">
+              <span class="feature-tag">药品分类</span>
+              <span class="feature-tag">在线支付</span>
+              <span class="feature-tag">物流跟踪</span>
+              <span class="feature-tag">正品保障</span>
+            </div>
+          </div>
+          <el-button type="primary" size="large" class="pharmacy-start-btn" @click="handleGoPharmacy">
+            <el-icon><ShoppingCart /></el-icon>
+            进入药房
+          </el-button>
         </div>
       </el-card>
       
@@ -219,6 +265,11 @@ const handleGoAiHistory = () => {
 
 .appointment-btn {
   background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  border: none;
+}
+
+.pharmacy-btn {
+  background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
   border: none;
 }
 
@@ -330,6 +381,76 @@ const handleGoAiHistory = () => {
 .stat-label {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
+}
+
+.pharmacy-banner-card {
+  margin-bottom: 30px;
+  border: none;
+  background: linear-gradient(135deg, #f56c6c 0%, #e6a23c 100%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.pharmacy-banner-card :deep(.el-card__body) {
+  padding: 0;
+}
+
+.pharmacy-banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 40px;
+  color: #ffffff;
+  gap: 24px;
+}
+
+.pharmacy-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pharmacy-info {
+  flex: 1;
+}
+
+.pharmacy-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+}
+
+.pharmacy-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 12px 0;
+}
+
+.pharmacy-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pharmacy-start-btn {
+  background: #ffffff;
+  color: #f56c6c;
+  border: none;
+  font-weight: 600;
+  padding: 12px 28px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.pharmacy-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
 .ai-banner-card {
@@ -554,6 +675,41 @@ const handleGoAiHistory = () => {
   
   .stat-num {
     font-size: 28px;
+  }
+  
+  .pharmacy-banner-card {
+    border-radius: 12px;
+  }
+  
+  .pharmacy-banner-content {
+    flex-direction: column;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  
+  .pharmacy-icon-wrapper {
+    width: 64px;
+    height: 64px;
+  }
+  
+  .pharmacy-icon-wrapper .el-icon {
+    font-size: 36px;
+  }
+  
+  .pharmacy-title {
+    font-size: 18px;
+  }
+  
+  .pharmacy-desc {
+    font-size: 13px;
+  }
+  
+  .pharmacy-features {
+    justify-content: center;
+  }
+  
+  .pharmacy-start-btn {
+    width: 100%;
   }
   
   .ai-banner-card {

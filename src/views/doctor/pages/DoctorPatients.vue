@@ -59,6 +59,14 @@ import {
 } from '../../../utils/patientManagementData'
 import { getUserInfo } from '../../../utils/auth'
 
+const iconMap = {
+  MedicineBox,
+  List,
+  Warning,
+  Calendar,
+  Bell
+}
+
 const loading = ref(false)
 const detailVisible = ref(false)
 const selectedPatient = ref(null)
@@ -734,7 +742,7 @@ onMounted(() => {
                 >
                   <div class="follow-up-header">
                     <div class="follow-up-type-badge" :class="plan.type">
-                      <el-icon><component :is="followUpTypes.find(t => t.value === plan.type)?.icon || 'Bell'" /></el-icon>
+                      <el-icon><component :is="iconMap[followUpTypes.find(t => t.value === plan.type)?.icon] || iconMap.Bell" /></el-icon>
                       <span>{{ getFollowUpTypeText(plan.type) }}</span>
                     </div>
                     <el-tag :type="plan.status === 'active' ? 'success' : 'info'" size="small">
