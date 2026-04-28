@@ -143,7 +143,6 @@ const goToUserLogin = () => {
               <el-input
                 v-model="loginForm.username"
                 placeholder="请输入管理员账号"
-                prefix-icon="User"
                 clearable
                 size="large"
               >
@@ -160,7 +159,6 @@ const goToUserLogin = () => {
                 v-model="loginForm.password"
                 type="password"
                 placeholder="请输入密码"
-                prefix-icon="Lock"
                 show-password
                 clearable
                 size="large"

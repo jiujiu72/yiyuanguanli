@@ -386,7 +386,10 @@ const handleSave = async () => {
             accept="image/*"
             list-type="picture"
           >
-            <el-button type="primary" icon="Upload">上传图片</el-button>
+            <el-button type="primary">
+              <el-icon><Upload /></el-icon>
+              上传图片
+            </el-button>
             <template #tip>
               <div class="el-upload__tip">
                 建议上传尺寸 1920*500px 的图片，支持 jpg、png 格式

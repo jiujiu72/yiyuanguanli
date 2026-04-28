@@ -15,8 +15,7 @@ import {
   deleteConversation,
   getConversationById,
   getAiStatistics,
-  getHotQuestions,
-  getDepartmentName
+  getHotQuestions
 } from '../../../utils/aiData'
 
 const activeTab = ref('records')

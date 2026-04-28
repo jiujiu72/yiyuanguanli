@@ -12,7 +12,7 @@ export const patientTags = [
 ]
 
 export const followUpTypes = [
-  { id: 1, name: '用药提醒', value: 'medication', icon: 'MedicineBox' },
+  { id: 1, name: '用药提醒', value: 'medication', icon: 'List' },
   { id: 2, name: '复查提醒', value: 'checkup', icon: 'List' },
   { id: 3, name: '生活方式提醒', value: 'lifestyle', icon: 'Warning' },
   { id: 4, name: '定期随访', value: 'regular', icon: 'Calendar' }

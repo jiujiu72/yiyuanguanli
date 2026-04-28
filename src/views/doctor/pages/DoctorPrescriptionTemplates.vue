@@ -6,18 +6,18 @@ import {
   Search, 
   Refresh,
   Plus,
+  Minus,
   Edit,
   View,
   Delete,
   Document,
   User,
-  MedicineBox,
+  List,
   Upload,
-  Copy,
   Star,
   Filter
 } from '@element-plus/icons-vue'
-import { getUserInfo } from '../../utils/auth'
+import { getUserInfo } from '../../../utils/auth'
 import {
   prescriptionTemplates,
   prescriptionTemplateCategories,
@@ -31,13 +31,13 @@ import {
   generateTemplateId,
   generateTemplateNo,
   prescriptionTemplates as templatesData
-} from '../../utils/prescriptionTemplateData'
+} from '../../../utils/prescriptionTemplateData'
 import {
   medicines,
   searchMedicines,
   getMedicineById,
   generateMedicineItemId
-} from '../../utils/prescriptionData'
+} from '../../../utils/prescriptionData'
 import ImageUpload from '../../../components/ImageUpload.vue'
 
 const router = useRouter()
@@ -544,7 +544,7 @@ onMounted(() => {
               size="small" 
               @click="handleCopyTemplate(scope.row)"
             >
-              <el-icon><Copy /></el-icon>
+              <el-icon><Document /></el-icon>
               复制
             </el-button>
             <el-button 
@@ -635,7 +635,7 @@ onMounted(() => {
           class="detail-section"
         >
           <div class="section-title">
-            <el-icon><MedicineBox /></el-icon>
+            <el-icon><List /></el-icon>
             药品清单
           </div>
           

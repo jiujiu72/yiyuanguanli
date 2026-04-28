@@ -13,8 +13,7 @@ import {
   ShoppingCart,
   CircleCheck,
   ArrowRight,
-  WarningFilled,
-  Stethoscope
+  WarningFilled
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
 import {
@@ -253,7 +252,7 @@ onMounted(() => {
               <div class="info-item">
                 <div class="info-icon-wrapper" style="background: #faf5ff;">
                   <el-icon :size="16" color="#8b5cf6">
-                    <Stethoscope />
+                    <User />
                   </el-icon>
                 </div>
                 <div class="info-detail">

@@ -16,7 +16,6 @@ import {
 import {
   messages,
   messageTypes,
-  messageTypeTexts,
   getMessageTypeText,
   getMessageTypeIcon,
   getMessageTypeColor,

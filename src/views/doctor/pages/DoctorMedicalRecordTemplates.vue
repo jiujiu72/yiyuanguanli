@@ -11,12 +11,11 @@ import {
   Delete,
   Document,
   User,
-  Copy,
   Upload,
   Filter,
   DocumentChecked
 } from '@element-plus/icons-vue'
-import { getUserInfo } from '../../utils/auth'
+import { getUserInfo } from '../../../utils/auth'
 import {
   medicalRecordTemplates,
   medicalRecordTemplateCategories,
@@ -32,7 +31,7 @@ import {
   generateRecordTemplateId,
   generateRecordTemplateNo,
   medicalRecordTemplates as templatesData
-} from '../../utils/medicalRecordTemplateData'
+} from '../../../utils/medicalRecordTemplateData'
 import ImageUpload from '../../../components/ImageUpload.vue'
 
 const router = useRouter()
@@ -510,7 +509,7 @@ onMounted(() => {
               size="small" 
               @click="handleCopyTemplate(scope.row)"
             >
-              <el-icon><Copy /></el-icon>
+              <el-icon><Document /></el-icon>
               复制
             </el-button>
             <el-button 
@@ -782,7 +781,7 @@ onMounted(() => {
             <el-table-column prop="key" label="字段标识" width="120">
               <template #default="scope">
                 <code style="background: #f5f7fa; padding: 2px 6px; border-radius: 4px;">
-                  {{{ scope.row.key }}}
+                  {{ scope.row.key }}
                 </code>
               </template>
             </el-table-column>

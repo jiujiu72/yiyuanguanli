@@ -1040,7 +1040,6 @@ onMounted(() => {
           <el-input
             v-model="templateSearch"
             placeholder="搜索模板名称、描述..."
-            prefix-icon="Search"
             clearable
             style="width: 250px; margin-left: 12px"
           >

@@ -16,7 +16,7 @@ import {
   Upload,
   Filter
 } from '@element-plus/icons-vue'
-import { getUserInfo } from '../../utils/auth'
+import { getUserInfo } from '../../../utils/auth'
 import {
   reports,
   reportTypes,
@@ -34,7 +34,7 @@ import {
   generateAbnormalAlertMessage,
   generateReportId,
   generateReportNo
-} from '../../utils/reportData'
+} from '../../../utils/reportData'
 import ImageUpload from '../../../components/ImageUpload.vue'
 
 const router = useRouter()

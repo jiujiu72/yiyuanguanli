@@ -15,7 +15,7 @@ import {
   Close,
   List
 } from '@element-plus/icons-vue'
-import { getUserInfo } from '../../utils/auth'
+import { getUserInfo } from '../../../utils/auth'
 import {
   medicines,
   searchMedicines,
@@ -25,7 +25,7 @@ import {
   generateMedicineItemId,
   prescriptions,
   getPrescriptionById
-} from '../../utils/prescriptionData'
+} from '../../../utils/prescriptionData'
 import {
   getTemplatesByDoctor,
   searchTemplates,
@@ -33,7 +33,7 @@ import {
   incrementTemplateUseCount,
   getTemplateCategoryName,
   prescriptionTemplateCategories
-} from '../../utils/prescriptionTemplateData'
+} from '../../../utils/prescriptionTemplateData'
 
 const router = useRouter()
 const route = useRoute()
@@ -625,7 +625,6 @@ onMounted(() => {
           <el-input
             v-model="medicineSearch"
             placeholder="搜索药品名称、规格、厂家..."
-            prefix-icon="Search"
             clearable
             style="width: 100%; max-width: 400px"
           >
@@ -757,7 +756,6 @@ onMounted(() => {
           <el-input
             v-model="templateSearch"
             placeholder="搜索模板名称、诊断..."
-            prefix-icon="Search"
             clearable
             style="width: 250px; margin-left: 12px"
           >
