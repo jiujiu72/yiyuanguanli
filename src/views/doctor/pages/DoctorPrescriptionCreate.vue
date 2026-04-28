@@ -13,7 +13,7 @@ import {
   ArrowLeft,
   Check,
   Close,
-  Grid
+  List
 } from '@element-plus/icons-vue'
 import { getUserInfo } from '../../utils/auth'
 import {
@@ -449,7 +449,7 @@ onMounted(() => {
           取消
         </el-button>
         <el-button type="warning" @click="openTemplateDialog">
-          <el-icon><Grid /></el-icon>
+          <el-icon><List /></el-icon>
           使用模板
         </el-button>
         <el-button type="primary" @click="savePrescription" :loading="loading">

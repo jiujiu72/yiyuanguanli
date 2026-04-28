@@ -18,11 +18,11 @@ import {
   Check,
   Clock,
   DocumentChecked,
-  Report,
-  Grid,
   EditPen,
   Upload,
-  Avatar
+  Goods,
+  List,
+  Picture
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 import { 
@@ -175,7 +175,7 @@ const menuItems = [
   {
     index: '/doctor/reports',
     title: '报告管理',
-    icon: Report
+    icon: DataAnalysis
   },
   {
     index: '/doctor/prescriptions',
@@ -185,7 +185,7 @@ const menuItems = [
   {
     index: '/doctor/prescription-templates',
     title: '处方模板',
-    icon: Grid
+    icon: List
   },
   {
     index: '/doctor/medical-records',

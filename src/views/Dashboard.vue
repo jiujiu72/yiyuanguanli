@@ -17,7 +17,7 @@ import {
   UserFilled,
   ArrowRight
 } from '@element-plus/icons-vue'
-import { getUserInfo, logout } from '../utils/auth'
+import { getUserInfo, setUserInfo, logout } from '../utils/auth'
 import ImageUpload from '../components/ImageUpload.vue'
 import { ElMessage } from 'element-plus'
 
@@ -25,6 +25,7 @@ const router = useRouter()
 
 const avatarDialogVisible = ref(false)
 const avatarFiles = ref([])
+const currentUser = ref(getUserInfo() || { username: '用户' })
 
 const openAvatarDialog = () => {
   avatarFiles.value = []
@@ -37,6 +38,12 @@ const closeAvatarDialog = () => {
 
 const saveAvatar = () => {
   if (avatarFiles.value.length > 0) {
+    const avatar = avatarFiles.value[0]
+    currentUser.value = {
+      ...currentUser.value,
+      avatar: avatar.url
+    }
+    setUserInfo(currentUser.value)
     ElMessage.success('头像上传成功！')
     closeAvatarDialog()
   } else {
@@ -44,8 +51,8 @@ const saveAvatar = () => {
   }
 }
 
-const currentUser = computed(() => {
-  return getUserInfo() || { username: '用户' }
+const userAvatar = computed(() => {
+  return currentUser.value?.avatar || null
 })
 
 const mainFeatures = ref([
@@ -172,7 +179,13 @@ const handleLogout = () => {
       <div class="header-right">
         <div class="user-info" @click="openAvatarDialog" style="cursor: pointer;">
           <div class="user-avatar">
-            <el-icon :size="20" color="#3b82f6">
+            <img 
+              v-if="userAvatar" 
+              :src="userAvatar" 
+              alt="头像" 
+              class="avatar-img"
+            />
+            <el-icon v-else :size="20" color="#3b82f6">
               <User />
             </el-icon>
           </div>
@@ -410,6 +423,14 @@ const handleLogout = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .user-name {
