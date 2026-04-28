@@ -1,6 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { ElMessage, ElNotification } from 'element-plus'
 import { 
   Document, 
   UserFilled, 
@@ -12,18 +13,136 @@ import {
   User,
   ChatDotRound,
   DataAnalysis,
-  Setting
+  Setting,
+  View,
+  Check,
+  Clock
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
+import { 
+  getRemindersByDoctor, 
+  markReminderAsRead, 
+  markAllRemindersAsRead,
+  reminders
+} from '../../utils/patientManagementData'
+import { appointments, getAppointmentStatusText, getAppointmentStatusType } from '../../utils/appointmentData'
 
 const router = useRouter()
 const route = useRoute()
 
 const isCollapse = ref(false)
 const userDropdownVisible = ref(false)
+const notificationVisible = ref(false)
+const currentDoctorId = ref(null)
+let reminderCheckInterval = null
 
 const currentUser = computed(() => {
   return getUserInfo() || { username: '医生', title: '医师', department: '' }
+})
+
+const doctorReminders = computed(() => {
+  if (!currentDoctorId.value) return []
+  return getRemindersByDoctor(currentDoctorId.value)
+})
+
+const unreadReminderCount = computed(() => {
+  if (!currentDoctorId.value) return 0
+  return getRemindersByDoctor(currentDoctorId.value, true).length
+})
+
+const upcomingAppointments = computed(() => {
+  if (!currentDoctorId.value) return []
+  const today = new Date().toISOString().slice(0, 10)
+  return appointments.filter(a => 
+    a.doctorId === currentDoctorId.value && 
+    a.appointmentDate === today &&
+    (a.status === 'pending' || a.status === 'confirmed')
+  ).sort((a, b) => a.timeSlot.localeCompare(b.timeSlot))
+})
+
+const checkUpcomingAppointments = () => {
+  if (!currentDoctorId.value) return
+  
+  const now = new Date()
+  const today = now.toISOString().slice(0, 10)
+  const currentTime = now.toTimeString().slice(0, 5)
+  
+  upcomingAppointments.value.forEach(appointment => {
+    const [startTime] = appointment.timeSlot.split('-')
+    
+    const timeDiff = (new Date(`1970-01-01T${startTime}:00`) - new Date(`1970-01-01T${currentTime}:00`)) / (1000 * 60)
+    
+    if (timeDiff > 0 && timeDiff <= 30) {
+      const alreadyNotified = reminders.some(r => 
+        r.type === 'appointment' &&
+        r.patientName === appointment.patientName &&
+        r.appointmentDate === appointment.appointmentDate &&
+        r.timeSlot === appointment.timeSlot
+      )
+      
+      if (!alreadyNotified) {
+        ElNotification({
+          title: '预约挂号提醒',
+          message: `患者 ${appointment.patientName} 的预约时间即将到达（${appointment.timeSlot}），请准备接诊`,
+          type: 'warning',
+          duration: 10000,
+          icon: Bell
+        })
+      }
+    }
+  })
+}
+
+const handleMarkAsRead = (reminderId) => {
+  markReminderAsRead(reminderId)
+  ElMessage.success('已标记为已读')
+}
+
+const handleMarkAllAsRead = () => {
+  if (currentDoctorId.value) {
+    markAllRemindersAsRead(currentDoctorId.value)
+    ElMessage.success('所有提醒已标记为已读')
+  }
+}
+
+const toggleNotificationDropdown = (e) => {
+  e.stopPropagation()
+  notificationVisible.value = !notificationVisible.value
+  userDropdownVisible.value = false
+}
+
+const handleClickOutside = (e) => {
+  if (notificationVisible.value && !e.target.closest('.notification-dropdown')) {
+    notificationVisible.value = false
+  }
+  if (userDropdownVisible.value && !e.target.closest('.user-dropdown')) {
+    userDropdownVisible.value = false
+  }
+}
+
+onMounted(() => {
+  const userInfo = getUserInfo()
+  if (userInfo && userInfo.id) {
+    currentDoctorId.value = userInfo.id
+  }
+  
+  document.addEventListener('click', handleClickOutside)
+  
+  reminderCheckInterval = setInterval(() => {
+    checkUpcomingAppointments()
+  }, 60000)
+  
+  setTimeout(() => {
+    checkUpcomingAppointments()
+  }, 1000)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  
+  if (reminderCheckInterval) {
+    clearInterval(reminderCheckInterval)
+  }
 })
 
 const menuItems = [
@@ -167,11 +286,111 @@ const goToUserPage = () => {
             <span>{{ new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) }}</span>
           </div>
           
-          <el-badge :value="3" class="notification-badge">
-            <el-icon :size="20" class="notification-icon">
-              <Bell />
-            </el-icon>
-          </el-badge>
+          <div class="notification-dropdown" @click="toggleNotificationDropdown">
+            <el-badge :value="unreadReminderCount" :hidden="unreadReminderCount === 0" class="notification-badge">
+              <el-icon :size="20" class="notification-icon">
+                <Bell />
+              </el-icon>
+            </el-badge>
+            
+            <div v-if="notificationVisible" class="notification-panel">
+              <div class="notification-header">
+                <span class="notification-title">消息通知</span>
+                <el-button 
+                  type="text" 
+                  size="small" 
+                  @click.stop="handleMarkAllAsRead"
+                  :disabled="unreadReminderCount === 0"
+                >
+                  全部已读
+                </el-button>
+              </div>
+              
+              <div class="notification-tabs">
+                <div class="upcoming-section">
+                  <div class="section-header">
+                    <el-icon :size="14" color="#3b82f6"><Clock /></el-icon>
+                    <span class="section-name">今日待就诊</span>
+                    <el-tag type="primary" size="small" effect="light">
+                      {{ upcomingAppointments.length }} 个预约
+                    </el-tag>
+                  </div>
+                  
+                  <div v-if="upcomingAppointments.length > 0" class="upcoming-list">
+                    <div 
+                      v-for="apt in upcomingAppointments.slice(0, 5)" 
+                      :key="apt.id"
+                      class="upcoming-item"
+                    >
+                      <div class="upcoming-time">
+                        <el-icon :size="16" color="#3b82f6"><Calendar /></el-icon>
+                        <span>{{ apt.timeSlot }}</span>
+                      </div>
+                      <div class="upcoming-patient">
+                        <span class="patient-name">{{ apt.patientName }}</span>
+                        <el-tag :type="getAppointmentStatusType(apt.status)" size="small" effect="light">
+                          {{ getAppointmentStatusText(apt.status) }}
+                        </el-tag>
+                      </div>
+                      <div v-if="apt.symptoms" class="upcoming-symptoms">
+                        {{ apt.symptoms }}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div v-else class="empty-upcoming">
+                    <span>今日暂无预约</span>
+                  </div>
+                </div>
+                
+                <el-divider />
+                
+                <div class="reminders-section">
+                  <div class="section-header">
+                    <el-icon :size="14" color="#f59e0b"><Bell /></el-icon>
+                    <span class="section-name">系统提醒</span>
+                  </div>
+                  
+                  <div v-if="doctorReminders.length > 0" class="reminders-list">
+                    <div 
+                      v-for="reminder in doctorReminders.slice(0, 10)" 
+                      :key="reminder.id"
+                      class="reminder-item"
+                      :class="{ 'is-unread': !reminder.isRead }"
+                    >
+                      <div class="reminder-icon" :class="reminder.type">
+                        <el-icon :size="18">
+                          <Bell />
+                        </el-icon>
+                      </div>
+                      <div class="reminder-content">
+                        <div class="reminder-title">
+                          {{ reminder.title }}
+                          <span v-if="!reminder.isRead" class="unread-dot"></span>
+                        </div>
+                        <div class="reminder-message">{{ reminder.content }}</div>
+                        <div class="reminder-time">{{ reminder.createTime }}</div>
+                      </div>
+                      <div v-if="!reminder.isRead" class="reminder-action">
+                        <el-button 
+                          type="text" 
+                          size="small" 
+                          @click.stop="handleMarkAsRead(reminder.id)"
+                        >
+                          <el-icon><Check /></el-icon>
+                          已读
+                        </el-button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div v-else class="empty-reminders">
+                    <span>暂无提醒</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           
           <el-dropdown @command="(command) => command === 'logout' && handleLogout()">
             <div class="user-info">
@@ -450,6 +669,11 @@ const goToUserPage = () => {
   color: #64748b;
 }
 
+.notification-dropdown {
+  position: relative;
+  cursor: pointer;
+}
+
 .notification-badge {
   cursor: pointer;
   padding: 10px;
@@ -463,6 +687,226 @@ const goToUserPage = () => {
 
 .notification-icon {
   color: #64748b;
+}
+
+.notification-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 12px;
+  width: 380px;
+  max-height: 480px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #f8fafc;
+}
+
+.notification-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.notification-tabs {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.section-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  flex: 1;
+}
+
+.upcoming-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.upcoming-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.2s ease;
+}
+
+.upcoming-item:hover {
+  background: #f8fafc;
+}
+
+.upcoming-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b82f6;
+}
+
+.upcoming-patient {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.upcoming-patient .patient-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.upcoming-symptoms {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.empty-upcoming,
+.empty-reminders {
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.reminders-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.reminders-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.reminder-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.2s ease;
+}
+
+.reminder-item:hover {
+  background: #f8fafc;
+}
+
+.reminder-item.is-unread {
+  background: #f0f7ff;
+}
+
+.reminder-item.is-unread:hover {
+  background: #e8f4ff;
+}
+
+.reminder-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reminder-icon.appointment {
+  background: #dbeafe;
+  color: #3b82f6;
+}
+
+.reminder-icon.follow_up {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.reminder-icon.system {
+  background: #e0e7ff;
+  color: #6366f1;
+}
+
+.reminder-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.unread-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3b82f6;
+  flex-shrink: 0;
+}
+
+.reminder-message {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.reminder-time {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.reminder-action {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .notification-panel {
+    width: 320px;
+    right: -50px;
+  }
 }
 
 .user-info {
