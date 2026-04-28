@@ -173,18 +173,78 @@ const routes = [
           requiresAuth: true,
           role: 'admin'
         }
+      },
+      {
+        path: 'statistics',
+        name: 'AdminStatistics',
+        component: () => import('../views/admin/pages/AdminStatistics.vue'),
+        meta: { 
+          title: '数据统计',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'rbac',
+        name: 'RBACManagement',
+        component: () => import('../views/admin/pages/RBACManagement.vue'),
+        meta: { 
+          title: '权限管理',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'operation-logs',
+        name: 'OperationLogs',
+        component: () => import('../views/admin/pages/OperationLogs.vue'),
+        meta: { 
+          title: '操作日志',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'financial-reconciliation',
+        name: 'FinancialReconciliation',
+        component: () => import('../views/admin/pages/FinancialReconciliation.vue'),
+        meta: { 
+          title: '财务对账',
+          requiresAuth: true,
+          role: 'admin'
+        }
+      },
+      {
+        path: 'announcements',
+        name: 'Announcements',
+        component: () => import('../views/admin/pages/Announcements.vue'),
+        meta: { 
+          title: '系统公告',
+          requiresAuth: true,
+          role: 'admin'
+        }
       }
     ]
   },
   {
     path: '/doctor',
     component: () => import('../views/doctor/DoctorLayout.vue'),
-    redirect: '/doctor/appointments',
+    redirect: '/doctor/schedule',
     meta: { 
       requiresAuth: true,
       role: 'doctor'
     },
     children: [
+      {
+        path: 'schedule',
+        name: 'DoctorSchedule',
+        component: () => import('../views/doctor/pages/DoctorSchedule.vue'),
+        meta: { 
+          title: '排班管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
       {
         path: 'appointments',
         name: 'DoctorAppointments',
@@ -206,11 +266,41 @@ const routes = [
         }
       },
       {
+        path: 'consultation',
+        name: 'DoctorConsultation',
+        component: () => import('../views/doctor/pages/DoctorConsultation.vue'),
+        meta: { 
+          title: '在线问诊',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'medical-records',
+        name: 'DoctorMedicalRecords',
+        component: () => import('../views/doctor/pages/DoctorMedicalRecords.vue'),
+        meta: { 
+          title: '病历管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
         path: 'patients',
         name: 'DoctorPatients',
         component: () => import('../views/doctor/pages/DoctorPatients.vue'),
         meta: { 
           title: '患者管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'statistics',
+        name: 'DoctorStatistics',
+        component: () => import('../views/doctor/pages/DoctorStatistics.vue'),
+        meta: { 
+          title: '数据统计',
           requiresAuth: true,
           role: 'doctor'
         }

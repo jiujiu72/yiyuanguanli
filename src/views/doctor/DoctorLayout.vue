@@ -9,7 +9,11 @@ import {
   Fold, 
   Expand,
   Bell,
-  User
+  User,
+  ChatDotRound,
+  Notepad,
+  DataAnalysis,
+  Setting
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 
@@ -25,6 +29,11 @@ const currentUser = computed(() => {
 
 const menuItems = [
   {
+    index: '/doctor/schedule',
+    title: '排班管理',
+    icon: Calendar
+  },
+  {
     index: '/doctor/appointments',
     title: '挂号管理',
     icon: Document
@@ -35,14 +44,24 @@ const menuItems = [
     icon: Timer
   },
   {
+    index: '/doctor/consultation',
+    title: '在线问诊',
+    icon: ChatDotRound
+  },
+  {
+    index: '/doctor/medical-records',
+    title: '病历管理',
+    icon: Notepad
+  },
+  {
     index: '/doctor/patients',
     title: '患者管理',
     icon: UserFilled
   },
   {
-    index: '/doctor/dashboard',
-    title: '工作统计',
-    icon: Document
+    index: '/doctor/statistics',
+    title: '数据统计',
+    icon: DataAnalysis
   }
 ]
 
