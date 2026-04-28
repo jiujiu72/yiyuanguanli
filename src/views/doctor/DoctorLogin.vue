@@ -81,7 +81,7 @@ const handleLogin = async () => {
           
           login(token, userInfo, ROLES.DOCTOR)
           ElMessage.success(`欢迎回来，${doctor.title} ${doctor.name}医生`)
-          router.push('/doctor/appointments')
+          router.push('/doctor/schedule')
         } else {
           ElMessage.error('医生姓名或密码错误')
         }

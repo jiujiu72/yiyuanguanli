@@ -369,15 +369,30 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="状态">
+        <el-form-item label="状态" v-if="activeTab === 'records'">
           <el-select 
-            v-model="activeTab === 'records' ? statusFilter : reconciliationStatusFilter" 
+            v-model="statusFilter" 
             placeholder="全部状态" 
             clearable 
             style="width: 100px"
           >
             <el-option 
-              v-for="option in (activeTab === 'records' ? statusOptions : reconciliationStatusOptions)" 
+              v-for="option in statusOptions" 
+              :key="option.value" 
+              :label="option.label" 
+              :value="option.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态" v-else>
+          <el-select 
+            v-model="reconciliationStatusFilter" 
+            placeholder="全部状态" 
+            clearable 
+            style="width: 100px"
+          >
+            <el-option 
+              v-for="option in reconciliationStatusOptions" 
               :key="option.value" 
               :label="option.label" 
               :value="option.value"
