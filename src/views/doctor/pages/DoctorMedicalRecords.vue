@@ -38,7 +38,7 @@ import {
   medicalRecordTemplateCategories,
   quickInputSnippets
 } from '../../../utils/medicalRecordTemplateData'
-import { Grid, EditPen } from '@element-plus/icons-vue'
+import { List, EditPen } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -830,7 +830,7 @@ onMounted(() => {
             <div class="form-section-title" style="display: flex; justify-content: space-between; align-items: center;">
               <span>病史记录</span>
               <el-button type="warning" size="small" @click="openTemplateDialog">
-                <el-icon><Grid /></el-icon>
+                <el-icon><List /></el-icon>
                 使用模板
               </el-button>
             </div>
