@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound, ShoppingCart, Bell, DocumentChecked } from '@element-plus/icons-vue'
+import { Document, User, CircleCheck, Lock, Calendar, Clock, ChatDotRound, ShoppingCart, Bell, DocumentChecked, Picture, Timer } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../utils/auth'
 
 const router = useRouter()
@@ -77,6 +77,18 @@ const handleGoMessages = () => {
 const handleGoHealthRecords = () => {
   router.push('/health-records')
 }
+
+const handleGoExaminationAppointment = () => {
+  router.push('/examination-appointment')
+}
+
+const handleGoMyQueues = () => {
+  router.push('/my-queues')
+}
+
+const handleGoMyPrescriptions = () => {
+  router.push('/my-prescriptions')
+}
 </script>
 
 <template>
@@ -108,6 +120,18 @@ const handleGoHealthRecords = () => {
         <el-button type="primary" link @click="handleGoHealthRecords">
           <el-icon><DocumentChecked /></el-icon>
           健康档案
+        </el-button>
+        <el-button type="primary" link @click="handleGoExaminationAppointment">
+          <el-icon><Picture /></el-icon>
+          检查预约
+        </el-button>
+        <el-button type="primary" link @click="handleGoMyQueues">
+          <el-icon><Timer /></el-icon>
+          我的排队
+        </el-button>
+        <el-button type="primary" link @click="handleGoMyPrescriptions">
+          <el-icon><DocumentChecked /></el-icon>
+          我的药方
         </el-button>
         <el-button type="primary" link @click="handleGoMessages">
           <el-icon><Bell /></el-icon>
@@ -192,6 +216,56 @@ const handleGoHealthRecords = () => {
           <el-button type="primary" size="large" class="ai-start-btn" @click="handleGoAiConsultation">
             <el-icon><ChatDotRound /></el-icon>
             开始问诊
+          </el-button>
+        </div>
+      </el-card>
+      
+      <el-card class="queue-banner-card">
+        <div class="queue-banner-content">
+          <div class="queue-icon-wrapper">
+            <el-icon :size="48" color="#ffffff"><Picture /></el-icon>
+          </div>
+          <div class="queue-info">
+            <h3 class="queue-title">检查排队系统</h3>
+            <p class="queue-desc">在线预约CT、MRI等医技检查，实时查看排队进度，预估等待时间，避免错过叫号</p>
+            <div class="queue-features">
+              <span class="feature-tag">在线预约</span>
+              <span class="feature-tag">排队进度</span>
+              <span class="feature-tag">消息提醒</span>
+              <span class="feature-tag">实时刷新</span>
+            </div>
+          </div>
+          <div class="queue-buttons">
+            <el-button type="primary" size="large" class="queue-start-btn" @click="handleGoExaminationAppointment">
+              <el-icon><Picture /></el-icon>
+              预约检查
+            </el-button>
+            <el-button size="large" class="queue-history-btn" @click="handleGoMyQueues">
+              <el-icon><Timer /></el-icon>
+              我的排队
+            </el-button>
+          </div>
+        </div>
+      </el-card>
+      
+      <el-card class="prescription-banner-card">
+        <div class="prescription-banner-content">
+          <div class="prescription-icon-wrapper">
+            <el-icon :size="48" color="#ffffff"><DocumentChecked /></el-icon>
+          </div>
+          <div class="prescription-info">
+            <h3 class="prescription-title">电子药方管理</h3>
+            <p class="prescription-desc">查看医生为您开具的电子处方，了解药品清单、用量用法，凭电子药方前往药房取药或在线购药</p>
+            <div class="prescription-features">
+              <span class="feature-tag">处方查询</span>
+              <span class="feature-tag">药品清单</span>
+              <span class="feature-tag">用量说明</span>
+              <span class="feature-tag">取药购药</span>
+            </div>
+          </div>
+          <el-button type="primary" size="large" class="prescription-start-btn" @click="handleGoMyPrescriptions">
+            <el-icon><DocumentChecked /></el-icon>
+            查看我的药方
           </el-button>
         </div>
       </el-card>
@@ -527,6 +601,164 @@ const handleGoHealthRecords = () => {
 }
 
 .ai-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.queue-banner-card {
+  margin-bottom: 30px;
+  border: none;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.queue-banner-card :deep(.el-card__body) {
+  padding: 0;
+}
+
+.queue-banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 40px;
+  color: #ffffff;
+  gap: 24px;
+}
+
+.queue-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.queue-info {
+  flex: 1;
+}
+
+.queue-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+}
+
+.queue-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 12px 0;
+}
+
+.queue-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.queue-buttons {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.queue-start-btn {
+  background: #ffffff;
+  color: #8b5cf6;
+  border: none;
+  font-weight: 600;
+  padding: 12px 28px;
+  transition: all 0.3s ease;
+}
+
+.queue-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.queue-history-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+  padding: 12px 28px;
+  transition: all 0.3s ease;
+}
+
+.queue-history-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.prescription-banner-card {
+  margin-bottom: 30px;
+  border: none;
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.prescription-banner-card :deep(.el-card__body) {
+  padding: 0;
+}
+
+.prescription-banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 40px;
+  color: #ffffff;
+  gap: 24px;
+}
+
+.prescription-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.prescription-info {
+  flex: 1;
+}
+
+.prescription-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+}
+
+.prescription-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 12px 0;
+}
+
+.prescription-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prescription-start-btn {
+  background: #ffffff;
+  color: #0891b2;
+  border: none;
+  font-weight: 600;
+  padding: 12px 28px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.prescription-start-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }

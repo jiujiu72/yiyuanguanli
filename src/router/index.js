@@ -176,6 +176,56 @@ const routes = [
     }
   },
   {
+    path: '/examination-appointment',
+    name: 'ExaminationAppointment',
+    component: () => import('../views/ExaminationAppointment.vue'),
+    meta: { 
+      title: '检查预约',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/queue-status',
+    name: 'QueueStatus',
+    component: () => import('../views/QueueStatus.vue'),
+    meta: { 
+      title: '排队进度',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/my-queues',
+    name: 'MyQueues',
+    component: () => import('../views/MyQueues.vue'),
+    meta: { 
+      title: '我的排队记录',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/my-prescriptions',
+    name: 'MyPrescriptions',
+    component: () => import('../views/MyPrescriptions.vue'),
+    meta: { 
+      title: '我的药方',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
+    path: '/prescription-detail',
+    name: 'PrescriptionDetail',
+    component: () => import('../views/PrescriptionDetail.vue'),
+    meta: { 
+      title: '处方详情',
+      requiresAuth: true,
+      role: 'user'
+    }
+  },
+  {
     path: '/admin',
     component: () => import('../views/admin/AdminLayout.vue'),
     redirect: '/admin/dashboard',
@@ -411,6 +461,46 @@ const routes = [
         component: () => import('../views/doctor/pages/DoctorDashboard.vue'),
         meta: { 
           title: '工作统计',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'prescriptions',
+        name: 'DoctorPrescriptions',
+        component: () => import('../views/doctor/pages/DoctorPrescriptions.vue'),
+        meta: { 
+          title: '处方管理',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'prescription-create',
+        name: 'DoctorPrescriptionCreate',
+        component: () => import('../views/doctor/pages/DoctorPrescriptionCreate.vue'),
+        meta: { 
+          title: '开具处方',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'prescription-edit',
+        name: 'DoctorPrescriptionEdit',
+        component: () => import('../views/doctor/pages/DoctorPrescriptionCreate.vue'),
+        meta: { 
+          title: '修改处方',
+          requiresAuth: true,
+          role: 'doctor'
+        }
+      },
+      {
+        path: 'prescription-detail',
+        name: 'DoctorPrescriptionDetail',
+        component: () => import('../views/doctor/pages/DoctorPrescriptionDetail.vue'),
+        meta: { 
+          title: '处方详情',
           requiresAuth: true,
           role: 'doctor'
         }

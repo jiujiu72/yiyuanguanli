@@ -16,7 +16,8 @@ import {
   Setting,
   View,
   Check,
-  Clock
+  Clock,
+  DocumentChecked
 } from '@element-plus/icons-vue'
 import { getUserInfo, logout } from '../../utils/auth'
 import { 
@@ -165,6 +166,11 @@ const menuItems = [
     index: '/doctor/consultation',
     title: '在线问诊',
     icon: ChatDotRound
+  },
+  {
+    index: '/doctor/prescriptions',
+    title: '处方管理',
+    icon: DocumentChecked
   },
   {
     index: '/doctor/medical-records',
