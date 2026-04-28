@@ -35,7 +35,7 @@ import {
   generateReportId,
   generateReportNo
 } from '../../utils/reportData'
-import ImageUpload from '../../components/ImageUpload.vue'
+import ImageUpload from '../../../components/ImageUpload.vue'
 
 const router = useRouter()
 

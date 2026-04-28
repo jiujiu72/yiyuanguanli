@@ -33,7 +33,7 @@ import {
   generateRecordTemplateNo,
   medicalRecordTemplates as templatesData
 } from '../../utils/medicalRecordTemplateData'
-import ImageUpload from '../../components/ImageUpload.vue'
+import ImageUpload from '../../../components/ImageUpload.vue'
 
 const router = useRouter()
 
